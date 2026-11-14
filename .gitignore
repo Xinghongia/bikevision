@@ -1,0 +1,46 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# 缓存（全部指向项目内，避免占用 C 盘）
+.cache/
+
+# 运行时数据
+backend/data/uploads/
+backend/data/results/
+backend/data/app.db
+backend/data/app.db-*
+backend/data/active_model.txt
+backend/backend/
+*.log
+
+# 数据集与训练输出（体积大，按需重新生成）
+ml/datasets/
+ml/runs/
+
+# 模型权重：只保留两份正式训练结果
+# combined_yolo26n_best：混合训练（街景 + 普通照片），当前默认模型
+# cyclist_yolo26n_best：骑行者单域训练，报告对照组
+# 其余为测试产物或官方预训练权重，可重新下载/训练
+ml/weights/*.pt
+!ml/weights/combined_yolo26n_best.pt
+!ml/weights/cyclist_yolo26n_best.pt
+
+# 本地测试截图与演示视频（体积大，可重新生成）
+demo/
+
+# 前端
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# 编辑器
+.vscode/
+.idea/
+
+# 系统
+Thumbs.db
+.DS_Store

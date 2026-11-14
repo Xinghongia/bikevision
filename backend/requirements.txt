@@ -1,0 +1,22 @@
+# 注意：torch / torchvision 需先按 CUDA 版本单独安装，不要直接装 ultralytics 让它拉 CPU 版：
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+# 然后再装本文件。
+
+# Web 服务
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+pydantic-settings>=2.4
+
+# 检测与视频处理
+ultralytics>=8.4,<9
+opencv-python>=4.10
+imageio-ffmpeg>=0.5
+
+# 数据集准备（HF parquet、Kaggle 下载）
+pyarrow>=17.0
+kagglehub>=0.3
+
+# 测试
+pytest>=8.0
+httpx>=0.27

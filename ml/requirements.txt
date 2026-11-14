@@ -1,0 +1,2 @@
+# 训练/数据脚本额外依赖（torch、ultralytics 见 backend/requirements.txt）
+pyarrow>=18

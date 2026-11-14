@@ -1,0 +1,89 @@
+/* ==========================================================================
+   设计令牌：仪器面板风格 —— 墨蓝底 + 荧光黄绿信号色 + 等宽数据字体
+   ========================================================================== */
+
+:root {
+  --font-display: 'Bricolage Grotesque Variable', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, Consolas, monospace;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 26px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --rail-width: 228px;
+  --rail-collapsed-width: 68px;
+  --topbar-height: 62px;
+}
+
+/* ---------------------------- 深色（默认） ---------------------------- */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg-base: #080b10;
+  --bg-canvas: #0b1017;
+  --bg-surface: #111823;
+  --bg-elevated: #16202d;
+  --bg-inset: #0d141d;
+  --bg-hover: rgba(195, 245, 60, 0.06);
+
+  --border-subtle: rgba(148, 175, 210, 0.1);
+  --border-strong: rgba(148, 175, 210, 0.22);
+
+  --text-primary: #e8eef7;
+  --text-secondary: #93a3b8;
+  --text-tertiary: #5f7086;
+
+  --accent: #c3f53c;
+  --accent-soft: rgba(195, 245, 60, 0.14);
+  --accent-ink: #0b1200;
+  --accent-glow: rgba(195, 245, 60, 0.35);
+
+  --signal-cyan: #4fd8e8;
+  --signal-amber: #ffb545;
+  --signal-rose: #ff6b7a;
+  --signal-violet: #a78bfa;
+
+  --grid-line: rgba(148, 175, 210, 0.055);
+  --noise-opacity: 0.035;
+  --shadow-panel: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 18px 40px -24px rgba(0, 0, 0, 0.9);
+  --shadow-float: 0 24px 60px -28px rgba(0, 0, 0, 0.95);
+}
+
+/* ---------------------------- 浅色 ---------------------------- */
+[data-theme='light'] {
+  color-scheme: light;
+
+  --bg-base: #eef0ea;
+  --bg-canvas: #f6f7f2;
+  --bg-surface: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-inset: #f1f3ec;
+  --bg-hover: rgba(63, 92, 0, 0.05);
+
+  --border-subtle: rgba(23, 39, 15, 0.09);
+  --border-strong: rgba(23, 39, 15, 0.2);
+
+  --text-primary: #141c0d;
+  --text-secondary: #55624a;
+  --text-tertiary: #8b9681;
+
+  --accent: #3f5c00;
+  --accent-soft: rgba(63, 92, 0, 0.1);
+  --accent-ink: #f6ffe6;
+  --accent-glow: rgba(90, 130, 0, 0.25);
+
+  --signal-cyan: #0b7f92;
+  --signal-amber: #b46a00;
+  --signal-rose: #c02a3c;
+  --signal-violet: #6d3fd6;
+
+  --grid-line: rgba(23, 39, 15, 0.05);
+  --noise-opacity: 0.02;
+  --shadow-panel: 0 1px 2px rgba(23, 39, 15, 0.04), 0 12px 30px -22px rgba(23, 39, 15, 0.35);
+  --shadow-float: 0 24px 50px -24px rgba(23, 39, 15, 0.28);
+}
