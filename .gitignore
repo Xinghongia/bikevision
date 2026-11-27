@@ -18,8 +18,21 @@ backend/backend/
 *.log
 
 # 数据集与训练输出（体积大，按需重新生成）
-ml/datasets/
-ml/runs/
+# 例外：系统信息页展示用的统计小文件随仓库分发
+ml/datasets/*
+!ml/datasets/combined/
+!ml/datasets/cyclist/
+!ml/datasets/bicycle/
+ml/datasets/combined/*
+!ml/datasets/combined/stats.json
+ml/datasets/cyclist/*
+!ml/datasets/cyclist/stats.json
+ml/datasets/bicycle/*
+!ml/datasets/bicycle/stats.json
+ml/runs/*
+!ml/runs/compare.json
+!ml/runs/eval_combined_test_metrics.json
+!ml/runs/eval_cyclist_yolo26n_test_metrics.json
 
 # 模型权重：只保留两份正式训练结果
 # combined_yolo26n_best：混合训练（街景 + 普通照片），当前默认模型
@@ -28,6 +41,11 @@ ml/runs/
 ml/weights/*.pt
 !ml/weights/combined_yolo26n_best.pt
 !ml/weights/cyclist_yolo26n_best.pt
+
+# ONNX 权重：Docker 部署用，同样只保留两份正式模型
+ml/weights/*.onnx
+!ml/weights/combined_yolo26n_best.onnx
+!ml/weights/cyclist_yolo26n_best.onnx
 
 # 本地测试截图与演示视频（体积大，可重新生成）
 demo/

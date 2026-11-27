@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import importlib.util
+from functools import lru_cache
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
@@ -12,6 +14,46 @@ from ..schemas import ActiveModelInfo, ModelInfo, ModelListResponse
 from ..services.detector import get_detector
 
 router = APIRouter(prefix="/api/models", tags=["models"])
+
+
+@lru_cache(maxsize=1)
+def _torch_available() -> bool:
+    """是否能在当前环境加载 .pt（Docker 精简镜像里没有 torch）。"""
+    try:
+        return (
+            importlib.util.find_spec("torch") is not None
+            and importlib.util.find_spec("ultralytics") is not None
+        )
+    except (ImportError, ValueError):
+        return False
+
+
+def _preferred_suffixes() -> tuple[str, ...]:
+    return (".pt", ".onnx") if _torch_available() else (".onnx", ".pt")
+
+
+def _weight_files() -> list[Path]:
+    """列出可用权重；同名 .pt / .onnx 只展示一个（优先当前激活格式）。"""
+    active_path = Path(get_detector().model_path).resolve()
+    groups: dict[str, list[Path]] = {}
+    for path in WEIGHTS_DIR.iterdir():
+        if path.is_file() and path.suffix.lower() in {".pt", ".onnx"}:
+            groups.setdefault(path.stem, []).append(path)
+
+    picked: list[Path] = []
+    for stem in sorted(groups):
+        candidates = groups[stem]
+        chosen = next((p for p in candidates if p.resolve() == active_path), None)
+        if chosen is None:
+            for suffix in _preferred_suffixes():
+                chosen = next(
+                    (p for p in candidates if p.suffix.lower() == suffix), None
+                )
+                if chosen is not None:
+                    break
+        picked.append(chosen or candidates[0])
+    return picked
+
 
 MODEL_NOTES = {
     "combined_yolo26n_best": ("推荐", "混合训练：街景骑行者 + 普通自行车照片，两个场景都能用"),
@@ -46,7 +88,7 @@ def list_models() -> ModelListResponse:
     detector = get_detector()
     active_path = Path(detector.model_path).resolve()
     available = []
-    for path in sorted(WEIGHTS_DIR.glob("*.pt")):
+    for path in _weight_files():
         kind, note = MODEL_NOTES.get(path.stem, ("自定义权重", "本地权重文件"))
         available.append(
             ModelInfo(
@@ -76,14 +118,26 @@ def list_models() -> ModelListResponse:
 
 @router.post("/{name}/activate")
 def activate_model(name: str) -> dict:
-    path = (WEIGHTS_DIR / f"{name}.pt").resolve()
-    if not path.is_file() or not path.is_relative_to(WEIGHTS_DIR.resolve()):
+    base = WEIGHTS_DIR.resolve()
+    candidates: list[Path] = []
+    for suffix in _preferred_suffixes():
+        path = (WEIGHTS_DIR / f"{name}{suffix}").resolve()
+        if path.is_file() and path.is_relative_to(base):
+            candidates.append(path)
+    if not candidates:
         raise HTTPException(status_code=404, detail="模型不存在")
 
     detector = get_detector()
-    detector.load(str(path))
-    ACTIVE_MODEL_FILE.write_text(str(path), encoding="utf-8")
-    return {"ok": True, "active": detector.model_name}
+    errors: list[str] = []
+    for path in candidates:
+        try:
+            detector.load(str(path))
+        except (RuntimeError, ValueError) as exc:
+            errors.append(str(exc))
+            continue
+        ACTIVE_MODEL_FILE.write_text(str(path), encoding="utf-8")
+        return {"ok": True, "active": detector.model_name}
+    raise HTTPException(status_code=400, detail="；".join(errors) or "模型加载失败")
 
 
 @router.post("/conf")

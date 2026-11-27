@@ -19,10 +19,23 @@ for _dir in (DATA_DIR, UPLOAD_DIR, RESULT_DIR, WEIGHTS_DIR):
     _dir.mkdir(parents=True, exist_ok=True)
 
 
+def _default_model_path() -> str:
+    """优先用仓库自带的正式权重；Docker 精简镜像里只有 .onnx。"""
+    for name in (
+        "combined_yolo26n_best.pt",
+        "combined_yolo26n_best.onnx",
+        "yolo26n.pt",
+    ):
+        path = WEIGHTS_DIR / name
+        if path.exists():
+            return str(path)
+    return str(WEIGHTS_DIR / "yolo26n.pt")
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="YOLO_APP_")
 
-    model_path: str = str(WEIGHTS_DIR / "yolo26n.pt")
+    model_path: str = _default_model_path()
     device: str = "cuda"
     conf_threshold: float = 0.25
     iou_threshold: float = 0.7

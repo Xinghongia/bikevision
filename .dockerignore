@@ -1,0 +1,41 @@
+# 版本控制与本地环境
+.git
+.gitignore
+.venv
+.cache
+__pycache__
+*.py[cod]
+.pytest_cache
+
+# 前端依赖与构建产物（镜像内重新构建）
+frontend/node_modules
+frontend/dist
+frontend/.vite
+
+# 运行时数据（由 Docker volume 挂载）
+backend/data
+
+# 数据集与训练输出：只保留系统信息页需要的小 JSON
+ml/datasets/*
+!ml/datasets/combined
+!ml/datasets/cyclist
+!ml/datasets/bicycle
+ml/datasets/combined/*
+!ml/datasets/combined/stats.json
+ml/datasets/cyclist/*
+!ml/datasets/cyclist/stats.json
+ml/datasets/bicycle/*
+!ml/datasets/bicycle/stats.json
+ml/runs/*
+!ml/runs/compare.json
+!ml/runs/eval_combined_test_metrics.json
+!ml/runs/eval_cyclist_yolo26n_test_metrics.json
+
+# 运行时只需要 ONNX 权重
+ml/weights/*.pt
+
+# 不参与构建的内容
+demo
+docs
+scripts
+README.md

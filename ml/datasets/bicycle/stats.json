@@ -1,0 +1,18 @@
+{
+  "test": {
+    "split": "test",
+    "images": 149,
+    "boxes": 314,
+    "skipped_boxes": 0
+  },
+  "train": {
+    "train": {
+      "images": 2933,
+      "boxes": 6384
+    },
+    "val": {
+      "images": 319,
+      "boxes": 729
+    }
+  }
+}

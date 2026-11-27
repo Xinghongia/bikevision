@@ -1,0 +1,17 @@
+services:
+  bikevision:
+    image: ghcr.io/xinghongia/bikevision:latest
+    build:
+      context: .
+    container_name: bikevision
+    ports:
+      - "8000:8000"
+    environment:
+      YOLO_APP_DEVICE: cpu
+      YOLO_APP_MODEL_PATH: /app/ml/weights/combined_yolo26n_best.onnx
+    volumes:
+      - bikevision-data:/app/backend/data
+    restart: unless-stopped
+
+volumes:
+  bikevision-data:

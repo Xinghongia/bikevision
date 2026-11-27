@@ -1,0 +1,14 @@
+# Docker 运行时依赖：ONNX Runtime 推理，不装 PyTorch / Ultralytics。
+# 适合 2C2G 小内存机器，镜像体积约 300~400MB。
+
+# Web 服务
+fastapi>=0.115
+uvicorn>=0.30
+python-multipart>=0.0.9
+pydantic-settings>=2.4
+
+# 检测与视频处理
+opencv-python-headless>=4.10
+numpy>=2.0
+onnxruntime>=1.20
+imageio-ffmpeg>=0.5

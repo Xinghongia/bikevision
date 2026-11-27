@@ -17,6 +17,7 @@
 | 层 | 技术 |
 |---|---|
 | 模型 | Ultralytics YOLO26n（微调） |
+| 推理 | 本地 `.pt` 走 PyTorch；Docker 走 ONNX Runtime（同一权重导出） |
 | 后端 | FastAPI + Uvicorn + SQLite（分层：core / repositories / services / routers） |
 | 前端 | Vite + React 19 + TypeScript + Ant Design 6 + ECharts 6 |
 | 视频 | OpenCV + imageio-ffmpeg |
@@ -52,6 +53,30 @@ cd frontend; npm install; cd ..
 .\scripts\dev-backend.ps1     # http://127.0.0.1:8000/docs
 .\scripts\dev-frontend.ps1    # http://localhost:5173
 ```
+
+## Docker 部署（2C2G 小机器）
+
+镜像由 GitHub Actions 自动构建并推送到 GHCR：`ghcr.io/xinghongia/bikevision:latest`。
+运行时用 ONNX Runtime（不装 PyTorch），镜像约 300–400MB，空载内存约 200–300MB，2 核 2G 可跑。
+
+```bash
+# 服务器上：拉取并启动
+docker compose pull
+docker compose up -d
+
+# 或不用 compose
+docker run -d --name bikevision -p 8000:8000 \
+  -v bikevision-data:/app/backend/data \
+  --restart unless-stopped \
+  ghcr.io/xinghongia/bikevision:latest
+```
+
+访问 `http://服务器IP:8000`。SQLite、上传文件和检测结果都保存在 `bikevision-data` 卷里。
+
+- 如果 GHCR 包还是私有，先 `docker login ghcr.io -u Xinghongia`（密码用 GitHub PAT）。
+- 更新镜像：`docker compose pull && docker compose up -d`。
+- 手动触发构建：GitHub 仓库 Actions → Build Docker Image → Run workflow。
+- 本地开发仍用 `.pt` + PyTorch；Docker 镜像只带 `ml/weights/*.onnx`。
 
 ## 训练
 

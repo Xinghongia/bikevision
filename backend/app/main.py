@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -22,7 +23,9 @@ async def lifespan(app: FastAPI):
     mark_stale_jobs_failed()
 
     model_path = settings.model_path
-    if ACTIVE_MODEL_FILE.exists():
+    # 显式设置 YOLO_APP_MODEL_PATH 时以环境变量为准（Docker 固定用 ONNX）；
+    # 否则沿用页面里切换过的模型。
+    if not os.environ.get("YOLO_APP_MODEL_PATH") and ACTIVE_MODEL_FILE.exists():
         saved = ACTIVE_MODEL_FILE.read_text(encoding="utf-8").strip()
         if saved and Path(saved).exists():
             model_path = saved

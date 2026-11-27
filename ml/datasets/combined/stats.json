@@ -1,0 +1,17 @@
+{
+  "train": {
+    "images": 13873,
+    "boxes": 24160,
+    "coco_images": 2933
+  },
+  "val": {
+    "images": 1686,
+    "boxes": 2958,
+    "coco_images": 319
+  },
+  "test": {
+    "images": 1516,
+    "boxes": 2482,
+    "coco_images": 149
+  }
+}

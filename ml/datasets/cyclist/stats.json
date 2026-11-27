@@ -1,0 +1,17 @@
+{
+  "test": {
+    "images": 1367,
+    "boxes": 2168,
+    "empty": 175
+  },
+  "val": {
+    "images": 1367,
+    "boxes": 2229,
+    "empty": 147
+  },
+  "train": {
+    "images": 10940,
+    "boxes": 17776,
+    "empty": 1301
+  }
+}

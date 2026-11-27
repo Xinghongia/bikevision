@@ -7,7 +7,11 @@ import platform
 import shutil
 import sys
 
-import torch
+try:
+    import torch
+except ImportError:  # Docker 精简镜像只装 onnxruntime
+    torch = None
+
 from fastapi import APIRouter
 
 from ..core.config import DATA_DIR, PROJECT_ROOT, RESULT_DIR, UPLOAD_DIR
@@ -62,16 +66,25 @@ def system_info() -> SystemInfo:
         combined_stats.get(split, {}).get("boxes", 0) for split in ("val", "test")
     )
 
-    cuda = torch.cuda.is_available()
-    device_name = torch.cuda.get_device_name(0) if cuda else platform.processor() or "CPU"
-    gpu_memory = None
-    if cuda:
-        gpu_memory = int(torch.cuda.get_device_properties(0).total_memory / 1024 / 1024)
+    if torch is not None:
+        cuda = torch.cuda.is_available()
+        device_name = torch.cuda.get_device_name(0) if cuda else platform.processor() or "CPU"
+        gpu_memory = (
+            int(torch.cuda.get_device_properties(0).total_memory / 1024 / 1024)
+            if cuda
+            else None
+        )
+        torch_version = torch.__version__
+    else:
+        cuda = False
+        device_name = platform.processor() or "CPU"
+        gpu_memory = None
+        torch_version = "未安装（ONNX Runtime 推理）"
 
     return SystemInfo(
         app_version=APP_VERSION,
         python_version=sys.version.split()[0],
-        torch_version=torch.__version__,
+        torch_version=torch_version,
         cuda_available=cuda,
         device_name=device_name,
         gpu_memory_mb=gpu_memory,
