@@ -3,6 +3,16 @@ name: Build Docker Image
 on:
   push:
     branches: [main]
+    paths:
+      - "backend/**"
+      - "frontend/**"
+      - "ml/weights/**"
+      - "ml/datasets/**"
+      - "ml/runs/**"
+      - "Dockerfile"
+      - ".dockerignore"
+      - "docker-compose.yml"
+      - ".github/workflows/docker.yml"
   workflow_dispatch:
 
 permissions:
@@ -49,6 +59,11 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Report image size
+        run: |
+          IMAGE=$(echo "${{ steps.meta.outputs.tags }}" | head -n1)
+          docker image inspect "$IMAGE" --format 'image uncompressed size: {{.Size}} bytes'
 
       - name: Smoke test
         run: |

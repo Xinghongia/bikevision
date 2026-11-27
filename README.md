@@ -73,7 +73,7 @@ docker run -d --name bikevision -p 8000:8000 \
 
 访问 `http://服务器IP:8000`。SQLite、上传文件和检测结果都保存在 `bikevision-data` 卷里。
 
-- 如果 GHCR 包还是私有，先 `docker login ghcr.io -u Xinghongia`（密码用 GitHub PAT）。
+- 如果 GHCR 包还是私有，先 `docker login ghcr.io -u Xinghongia`，密码用带 `read:packages` 权限的 GitHub PAT。
 - 更新镜像：`docker compose pull && docker compose up -d`。
 - 手动触发构建：GitHub 仓库 Actions → Build Docker Image → Run workflow。
 - 本地开发仍用 `.pt` + PyTorch；Docker 镜像只带 `ml/weights/*.onnx`。
