@@ -57,7 +57,7 @@ cd frontend; npm install; cd ..
 ## Docker 部署（2C2G 小机器）
 
 镜像由 GitHub Actions 自动构建并推送到 GHCR：`ghcr.io/xinghongia/bikevision:latest`。
-运行时用 ONNX Runtime（不装 PyTorch），镜像约 300–400MB，空载内存约 200–300MB，2 核 2G 可跑。
+运行时用 ONNX Runtime（不装 PyTorch），镜像约 260MB（未压缩，实测 272MB），2 核 2G 可跑。
 
 ```bash
 # 服务器上：拉取并启动
