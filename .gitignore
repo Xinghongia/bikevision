@@ -32,8 +32,20 @@ ml/datasets/bicycle/*
 !ml/datasets/bicycle/stats.json
 ml/runs/*
 !ml/runs/compare.json
-!ml/runs/eval_combined_test_metrics.json
-!ml/runs/eval_cyclist_yolo26n_test_metrics.json
+!ml/runs/eval_*_metrics.json
+# 模型评估页的图集（混淆矩阵 / PR / F1 / 训练曲线，合计约 1.1MB）
+!ml/runs/combined_yolo26n/
+!ml/runs/cyclist_yolo26n/
+ml/runs/combined_yolo26n/*
+!ml/runs/combined_yolo26n/confusion_matrix.png
+!ml/runs/combined_yolo26n/confusion_matrix_normalized.png
+!ml/runs/combined_yolo26n/BoxPR_curve.png
+!ml/runs/combined_yolo26n/BoxF1_curve.png
+!ml/runs/combined_yolo26n/results.png
+ml/runs/cyclist_yolo26n/*
+!ml/runs/cyclist_yolo26n/confusion_matrix.png
+!ml/runs/cyclist_yolo26n/BoxPR_curve.png
+!ml/runs/cyclist_yolo26n/results.png
 
 # 模型权重：只保留两份正式训练结果
 # combined_yolo26n_best：混合训练（街景 + 普通照片），当前默认模型
