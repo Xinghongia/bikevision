@@ -458,7 +458,13 @@ h4 {
     padding: 0;
   }
 
+  .rail-groups,
   .app-rail.collapsed .rail-groups {
+    display: flex;
+    gap: 4px;
+  }
+
+  .rail-groups > div {
     display: flex;
     gap: 4px;
   }

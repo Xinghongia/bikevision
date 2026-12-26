@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import {
+  Columns2,
   Copy,
   Crosshair,
   Download,
@@ -46,6 +47,8 @@ function tierOf(confidence: number): Tier {
 
 export default function ResultInspector({ result, originalPreview, onReset }: Props) {
   const [showBoxes, setShowBoxes] = useState(true)
+  const [compareMode, setCompareMode] = useState(false)
+  const [splitPos, setSplitPos] = useState(50)
   const [filter, setFilter] = useState<TierKey>('all')
   const [activeBox, setActiveBox] = useState<number | null>(null)
   const [naturalSize, setNaturalSize] = useState<{ w: number; h: number } | null>(null)
@@ -172,36 +175,86 @@ export default function ResultInspector({ result, originalPreview, onReset }: Pr
           title="检测视图"
           icon={<ImageIcon size={15} />}
           sub={`${result.original_name} · ${boxes.length} 个框`}
-          extra={
-            <div style={{ display: 'flex', gap: 6 }}>
-              <Button
-                size="small"
-                type={showBoxes ? 'primary' : 'default'}
-                icon={showBoxes ? <Eye size={13} /> : <EyeOff size={13} />}
-                onClick={() => setShowBoxes((prev) => !prev)}
-              >
-                框
-              </Button>
-              <Button size="small" type="text" icon={<Download size={13} />} onClick={downloadResult}>
-                下载
-              </Button>
-              <Button size="small" type="text" icon={<RotateCcw size={13} />} onClick={onReset}>
-                换一张
-              </Button>
-            </div>
-          }
-        >
-          <div className="stage" ref={stageRef}>
-            {sourceUrl && (
-              <img
-                ref={imgRef}
-                src={sourceUrl}
-                alt={result.original_name}
-                draggable={false}
-                onLoad={measure}
-              />
-            )}
-            {showBoxes &&
+            extra={
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                <Button
+                  size="small"
+                  type={compareMode ? 'primary' : 'default'}
+                  icon={<Columns2 size={13} />}
+                  disabled={!resultUrl}
+                  onClick={() => setCompareMode((prev) => !prev)}
+                >
+                  对比
+                </Button>
+                <Button
+                  size="small"
+                  type={showBoxes ? 'primary' : 'default'}
+                  icon={showBoxes ? <Eye size={13} /> : <EyeOff size={13} />}
+                  disabled={compareMode}
+                  onClick={() => setShowBoxes((prev) => !prev)}
+                >
+                  框
+                </Button>
+                <Button size="small" type="text" icon={<Download size={13} />} onClick={downloadResult}>
+                  下载
+                </Button>
+                <Button size="small" type="text" icon={<RotateCcw size={13} />} onClick={onReset}>
+                  换一张
+                </Button>
+              </div>
+            }
+          >
+            <div className="stage" ref={stageRef}>
+              {compareMode && resultUrl ? (
+                <div
+                  className="compare-stage"
+                  onMouseMove={(event) => {
+                    if (event.buttons !== 1) return
+                    const bounds = event.currentTarget.getBoundingClientRect()
+                    setSplitPos(
+                      Math.min(100, Math.max(0, ((event.clientX - bounds.left) / bounds.width) * 100)),
+                    )
+                  }}
+                >
+                  <img
+                    ref={imgRef}
+                    src={sourceUrl ?? ''}
+                    alt="原图"
+                    draggable={false}
+                    onLoad={measure}
+                  />
+                  <img
+                    className="compare-overlay"
+                    src={resultUrl}
+                    alt="检测结果"
+                    draggable={false}
+                    style={{ clipPath: `inset(0 0 0 ${splitPos}%)` }}
+                  />
+                  <div className="compare-handle" style={{ left: `${splitPos}%` }}>
+                    <span />
+                  </div>
+                  <input
+                    className="compare-range"
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={splitPos}
+                    aria-label="原图与检测结果对比滑块"
+                    onChange={(event) => setSplitPos(Number(event.target.value))}
+                  />
+                </div>
+              ) : (
+                sourceUrl && (
+                  <img
+                    ref={imgRef}
+                    src={sourceUrl}
+                    alt={result.original_name}
+                    draggable={false}
+                    onLoad={measure}
+                  />
+                )
+              )}
+              {showBoxes && !compareMode &&
               rect &&
               naturalSize &&
               boxes.map((box, index) => {

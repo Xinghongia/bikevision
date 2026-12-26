@@ -120,19 +120,9 @@ export default function ModelsPage({ models, reload }: Props) {
       <div className="model-grid">
         {models.available.map((model) => (
           <article key={model.name} className={`model-card${model.active ? ' active' : ''}`}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
-              <div style={{ minWidth: 0 }}>
-                <div className="model-name">{model.name}</div>
-                <div style={{ marginTop: 7 }}>
-                  <span className={`tag-chip ${KIND_TONE[model.kind] ?? 'cyan'}`}>{model.kind}</span>
-                </div>
-              </div>
-              {model.active && (
-                <span className="tag-chip accent">
-                  <CheckCircle2 size={11} />
-                  使用中
-                </span>
-              )}
+            <div className="model-head">
+              <div className="model-name">{model.name}</div>
+              <span className={`tag-chip ${KIND_TONE[model.kind] ?? 'cyan'}`}>{model.kind}</span>
             </div>
 
             <p className="model-note">{model.note}</p>
@@ -157,8 +147,13 @@ export default function ModelsPage({ models, reload }: Props) {
               </div>
             )}
 
-            {!model.active && (
-              <div className="model-action">
+            <div className="model-action">
+              {model.active ? (
+                <div className="model-active-bar">
+                  <CheckCircle2 size={14} />
+                  使用中
+                </div>
+              ) : (
                 <Popconfirm
                   title={`切换到 ${model.name}？`}
                   description="后续检测立即使用该模型，历史记录不受影响"
@@ -173,8 +168,8 @@ export default function ModelsPage({ models, reload }: Props) {
                     使用这个模型
                   </Button>
                 </Popconfirm>
-              </div>
-            )}
+              )}
+            </div>
           </article>
         ))}
       </div>

@@ -1,3 +1,4 @@
+import { theme } from 'antd'
 import type { ThemeConfig } from 'antd'
 import type { ThemeMode } from './ThemeProvider'
 
@@ -15,6 +16,7 @@ const shared: ThemeConfig['token'] = {
 export function antdTheme(mode: ThemeMode): ThemeConfig {
   if (mode === 'dark') {
     return {
+      algorithm: theme.darkAlgorithm,
       token: {
         ...shared,
         colorPrimary: '#c3f53c',
@@ -29,7 +31,9 @@ export function antdTheme(mode: ThemeMode): ThemeConfig {
         colorBorderSecondary: 'rgba(148,175,210,0.1)',
         colorText: '#e8eef7',
         colorTextSecondary: '#93a3b8',
-        colorTextTertiary: '#5f7086',
+        colorTextTertiary: '#6e8097',
+        colorTextQuaternary: '#5f7086',
+        colorTextPlaceholder: '#8b9bb0',
         colorFillAlter: '#0d141d',
         colorFillSecondary: 'rgba(148,175,210,0.08)',
         boxShadowSecondary: '0 24px 60px -28px rgba(0,0,0,0.95)',
@@ -40,9 +44,14 @@ export function antdTheme(mode: ThemeMode): ThemeConfig {
           primaryShadow: 'none',
           fontWeight: 600,
         },
+        Checkbox: {
+          colorWhite: '#0b1200',
+        },
         Table: {
           headerBg: '#0d141d',
           rowHoverBg: 'rgba(195,245,60,0.06)',
+          rowSelectedBg: 'rgba(195,245,60,0.1)',
+          rowSelectedHoverBg: 'rgba(195,245,60,0.16)',
           borderColor: 'rgba(148,175,210,0.1)',
         },
         Tabs: {
@@ -81,7 +90,9 @@ export function antdTheme(mode: ThemeMode): ThemeConfig {
       colorBorderSecondary: 'rgba(23,39,15,0.09)',
       colorText: '#141c0d',
       colorTextSecondary: '#55624a',
-      colorTextTertiary: '#8b9681',
+      colorTextTertiary: '#76836b',
+      colorTextQuaternary: '#8b9681',
+      colorTextPlaceholder: '#7a8670',
       colorFillAlter: '#f1f3ec',
       colorFillSecondary: 'rgba(23,39,15,0.06)',
       boxShadowSecondary: '0 24px 50px -24px rgba(23,39,15,0.28)',
@@ -92,9 +103,14 @@ export function antdTheme(mode: ThemeMode): ThemeConfig {
         primaryShadow: 'none',
         fontWeight: 600,
       },
+      Checkbox: {
+        colorWhite: '#f6ffe6',
+      },
       Table: {
         headerBg: '#f1f3ec',
         rowHoverBg: 'rgba(63,92,0,0.05)',
+        rowSelectedBg: 'rgba(63,92,0,0.07)',
+        rowSelectedHoverBg: 'rgba(63,92,0,0.11)',
         borderColor: 'rgba(23,39,15,0.09)',
       },
       Tabs: {

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { UploadCloud, X } from 'lucide-react'
+import { toast } from './Toast'
 
 interface FileDropZoneProps {
   accept: string
@@ -9,6 +10,7 @@ interface FileDropZoneProps {
   files: File[]
   onChange: (files: File[]) => void
   maxFiles?: number
+  maxSizeMb?: number
 }
 
 function formatSize(bytes: number): string {
@@ -25,6 +27,7 @@ export default function FileDropZone({
   files,
   onChange,
   maxFiles = 1,
+  maxSizeMb,
 }: FileDropZoneProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = useState(false)
@@ -36,15 +39,47 @@ export default function FileDropZone({
     return () => urls.forEach((url) => URL.revokeObjectURL(url))
   }, [files])
 
+  const acceptTypes = accept.split(',').map((item) => item.trim()).filter(Boolean)
+
+  const isAccepted = (file: File) => {
+    if (acceptTypes.length === 0) return true
+    const ext = `.${file.name.split('.').pop()?.toLowerCase() ?? ''}`
+    return acceptTypes.some((type) => type === file.type || type === ext)
+  }
+
   const addFiles = useCallback(
     (incoming: FileList | null) => {
       if (!incoming || incoming.length === 0) return
-      const next = multiple
-        ? [...files, ...Array.from(incoming)].slice(0, maxFiles)
-        : [incoming[0]]
+      const valid: File[] = []
+      let rejectedType = 0
+      let rejectedSize = 0
+      for (const file of Array.from(incoming)) {
+        if (!isAccepted(file)) {
+          rejectedType += 1
+          continue
+        }
+        if (maxSizeMb && file.size > maxSizeMb * 1024 * 1024) {
+          rejectedSize += 1
+          continue
+        }
+        valid.push(file)
+      }
+      if (rejectedType > 0) {
+        toast.error(`${rejectedType} 个文件格式不支持`, '请按提示支持的格式选择文件')
+      }
+      if (rejectedSize > 0) {
+        toast.error(`${rejectedSize} 个文件超过大小限制`, `单个文件不能超过 ${maxSizeMb}MB`)
+      }
+      if (valid.length === 0) return
+
+      const capacity = multiple ? Math.max(0, maxFiles - files.length) : 1
+      if (multiple && valid.length > capacity) {
+        toast.info('已达到最大数量', `一次最多 ${maxFiles} 张，超出部分未添加`)
+      }
+      const next = multiple ? [...files, ...valid].slice(0, maxFiles) : [valid[0]]
       onChange(next)
     },
-    [files, maxFiles, multiple, onChange],
+    [files, maxFiles, maxSizeMb, multiple, onChange],
   )
 
   return (

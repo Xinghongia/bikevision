@@ -3,10 +3,20 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button, Input, Modal, Popconfirm, Select, Space, Table, Tag } from 'antd'
 import type { TableColumnsType } from 'antd'
 import dayjs from 'dayjs'
+import Lightbox from 'yet-another-react-lightbox'
+import type { Slide } from 'yet-another-react-lightbox'
+import Captions from 'yet-another-react-lightbox/plugins/captions'
+import Counter from 'yet-another-react-lightbox/plugins/counter'
+import Zoom from 'yet-another-react-lightbox/plugins/zoom'
+import Video from 'yet-another-react-lightbox/plugins/video'
+import 'yet-another-react-lightbox/styles.css'
+import 'yet-another-react-lightbox/plugins/captions.css'
+import 'yet-another-react-lightbox/plugins/counter.css'
 import {
   bulkDeleteRecords,
   deleteRecord,
   exportRecordsUrl,
+  getErrorMessage,
   getRecord,
   getRecordFilters,
   listRecords,
@@ -14,9 +24,10 @@ import {
 import PageHead from '../components/PageHead'
 import Panel from '../components/Panel'
 import { toast } from '../components/Toast'
-import type { DetectionBox, PageResponse, RecordItem } from '../types'
+import RecordDetail, { type RecordDetailData } from '../features/history/RecordDetail'
+import type { PageResponse, RecordItem } from '../types'
 
-type Detail = (RecordItem & { detections: DetectionBox[] }) | null
+type Detail = RecordDetailData | null
 
 const SORT_OPTIONS = [
   { value: 'created_at:desc', label: '最新优先' },
@@ -40,6 +51,7 @@ export default function HistoryPage() {
   const [selected, setSelected] = useState<string[]>([])
   const [detail, setDetail] = useState<Detail>(null)
   const [detailOpen, setDetailOpen] = useState(false)
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
   const debounceRef = useRef<number | null>(null)
 
   useEffect(() => {
@@ -91,8 +103,8 @@ export default function HistoryPage() {
     try {
       setDetail(await getRecord(record.id))
       setDetailOpen(true)
-    } catch {
-      toast.error('加载详情失败')
+    } catch (error) {
+      toast.error('加载详情失败', getErrorMessage(error))
     }
   }
 
@@ -124,12 +136,27 @@ export default function HistoryPage() {
     {
       title: '预览',
       width: 76,
-      render: (_value, record) =>
-        record.media_type === 'image' ? (
-          <img className="thumb-cell" src={record.result_url} alt={record.original_name} />
-        ) : (
-          <div className="thumb-placeholder">VID</div>
-        ),
+      render: (_value, record) => {
+        const index = (data?.items ?? []).findIndex((item) => item.id === record.id)
+        return (
+          <button
+            type="button"
+            className="thumb-button"
+            title={record.media_type === 'image' ? '点击放大预览' : '点击播放预览'}
+            aria-label={`${record.media_type === 'image' ? '放大预览' : '播放预览'} ${record.original_name}`}
+            onClick={(event) => {
+              event.stopPropagation()
+              setLightboxIndex(index >= 0 ? index : 0)
+            }}
+          >
+            {record.media_type === 'image' ? (
+              <img className="thumb-cell" src={record.result_url} alt={record.original_name} />
+            ) : (
+              <div className="thumb-placeholder">VID</div>
+            )}
+          </button>
+        )
+      },
     },
     {
       title: '类型',
@@ -191,6 +218,7 @@ export default function HistoryPage() {
       title: '',
       width: 104,
       align: 'right',
+      fixed: 'right',
       render: (_value, record) => (
         <Space size={2}>
           <Button size="small" type="text" onClick={() => void openDetail(record)}>
@@ -210,6 +238,23 @@ export default function HistoryPage() {
 
   const totalPages = Math.max(1, Math.ceil((data?.total ?? 0) / pageSize))
 
+  const slides: Slide[] = (data?.items ?? []).map((item): Slide => {
+    const caption = `${dayjs(item.created_at).format('YYYY-MM-DD HH:mm:ss')} · ${
+      item.media_type === 'image' ? `检出 ${item.detection_count} 辆自行车` : `视频 · ${item.frame_count ?? 0} 帧`
+    }`
+    if (item.media_type === 'image') {
+      return { src: item.result_url, title: item.original_name, description: caption }
+    }
+    return {
+      type: 'video' as const,
+      width: 1280,
+      height: 720,
+      sources: [{ src: item.result_url, type: 'video/mp4' }],
+      title: item.original_name,
+      description: caption,
+    }
+  })
+
   return (
     <div className="stagger">
       <PageHead
@@ -221,9 +266,31 @@ export default function HistoryPage() {
         }
         desc="按类型、模型、文件名筛选，按任意指标排序。记录可以导出成 CSV，方便写报告。"
         actions={
-          <Button icon={<Download size={14} />} href={exportRecordsUrl()} target="_blank">
-            导出 CSV
-          </Button>
+          <>
+            {selected.length > 0 && (
+              <Button
+                icon={<Download size={14} />}
+                href={exportRecordsUrl({ ids: selected })}
+                target="_blank"
+              >
+                导出选中 {selected.length} 条
+              </Button>
+            )}
+            <Button
+              icon={<Download size={14} />}
+              href={exportRecordsUrl({
+                mediaType,
+                keyword: keyword || undefined,
+                modelName,
+                sortBy,
+                order,
+              })}
+              target="_blank"
+              title="按当前搜索 / 筛选 / 排序条件导出 CSV"
+            >
+              导出当前筛选
+            </Button>
+          </>
         }
       />
 
@@ -295,7 +362,12 @@ export default function HistoryPage() {
           loading={loading}
           columns={columns}
           dataSource={data?.items ?? []}
-          rowSelection={{ selectedRowKeys: selected, onChange: (keys) => setSelected(keys as string[]) }}
+          scroll={{ x: 1040 }}
+          rowSelection={{
+            columnWidth: 48,
+            selectedRowKeys: selected,
+            onChange: (keys) => setSelected(keys as string[]),
+          }}
           pagination={{
             current: page,
             pageSize,
@@ -319,71 +391,21 @@ export default function HistoryPage() {
         onCancel={() => setDetailOpen(false)}
         footer={null}
         width={900}
+        centered
       >
-        {detail && (
-          <div className="detail-grid">
-            <div className="detail-media">
-              {detail.media_type === 'image' ? (
-                <img src={detail.result_url} alt="结果" />
-              ) : (
-                <video src={detail.result_url} controls />
-              )}
-            </div>
-            <div>
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 14 }}>
-                <span className="tag-chip accent">{detail.model_name}</span>
-                <span className="tag-chip">自行车 {detail.detection_count}</span>
-                <span className="tag-chip">平均 {(detail.avg_conf * 100).toFixed(1)}%</span>
-                <span className="tag-chip">最高 {(detail.max_conf * 100).toFixed(1)}%</span>
-                <span className="tag-chip">{detail.elapsed_ms} ms</span>
-                {detail.frame_count ? <span className="tag-chip">{detail.frame_count} 帧</span> : null}
-              </div>
-              <div className="info-list">
-                <div className="info-row">
-                  <span className="info-key">检测时间</span>
-                  <span className="info-value">{dayjs(detail.created_at).format('YYYY-MM-DD HH:mm:ss')}</span>
-                </div>
-                <div className="info-row">
-                  <span className="info-key">记录 ID</span>
-                  <span className="info-value" style={{ fontSize: 10.5 }}>
-                    {detail.id}
-                  </span>
-                </div>
-                <div className="info-row">
-                  <span className="info-key">结果文件</span>
-                  <a className="info-value" href={detail.result_url} download>
-                    下载
-                  </a>
-                </div>
-              </div>
-              {detail.detections.length > 0 && (
-                <div className="box-table" style={{ marginTop: 12 }}>
-                  <div className="box-row head">
-                    <span>#</span>
-                    <span>置信度</span>
-                    <span>坐标 x1, y1</span>
-                    <span>尺寸</span>
-                  </div>
-                  {detail.detections.slice(0, 12).map((box, index) => (
-                    <div className="box-row" key={`${box.bbox.join('-')}-${index}`} style={{ gridTemplateColumns: '30px 70px 1fr 70px' }}>
-                      <span className="mono">{String(index + 1).padStart(2, '0')}</span>
-                      <span className="mono" style={{ color: 'var(--accent)' }}>
-                        {(box.confidence * 100).toFixed(1)}%
-                      </span>
-                      <span className="box-coords">
-                        {box.bbox[0].toFixed(0)}, {box.bbox[1].toFixed(0)}
-                      </span>
-                      <span className="mono">
-                        {Math.round(box.bbox[2] - box.bbox[0])}×{Math.round(box.bbox[3] - box.bbox[1])}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        )}
+        {detail && <RecordDetail detail={detail} showOpenLink />}
       </Modal>
+
+      <Lightbox
+        open={lightboxIndex !== null}
+        close={() => setLightboxIndex(null)}
+        index={lightboxIndex ?? 0}
+        slides={slides}
+        plugins={[Zoom, Counter, Captions, Video]}
+        zoom={{ maxZoomPixelRatio: 3 }}
+        captions={{ showToggle: true, descriptionTextAlign: 'center' }}
+        counter={{ container: { style: { top: 'auto', bottom: 0 } } }}
+      />
     </div>
   )
 }

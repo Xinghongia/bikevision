@@ -1,4 +1,4 @@
-import { Cpu, History, ScanLine, ChartColumn, LayoutDashboard, Moon } from 'lucide-react'
+import { Cpu, Database, FlaskConical, History, ScanLine, ChartColumn, LayoutDashboard, Moon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -25,6 +25,8 @@ export default function CommandPalette() {
       { id: 'detect', label: '前往 检测工作台', icon: <ScanLine size={14} />, hint: '1', run: () => navigate('/') },
       { id: 'history', label: '前往 历史记录', icon: <History size={14} />, hint: '2', run: () => navigate('/history') },
       { id: 'stats', label: '前往 统计看板', icon: <ChartColumn size={14} />, hint: '3', run: () => navigate('/stats') },
+      { id: 'evaluation', label: '前往 模型评估', icon: <FlaskConical size={14} />, run: () => navigate('/evaluation') },
+      { id: 'dataset', label: '前往 数据集', icon: <Database size={14} />, run: () => navigate('/dataset') },
       { id: 'models', label: '前往 模型中心', icon: <Cpu size={14} />, hint: '4', run: () => navigate('/models') },
       { id: 'about', label: '前往 系统信息', icon: <LayoutDashboard size={14} />, hint: '5', run: () => navigate('/about') },
       { id: 'theme', label: '切换深浅色主题', icon: <Moon size={14} />, hint: 'T', run: toggle },
@@ -47,11 +49,11 @@ export default function CommandPalette() {
         setOpen((prev) => !prev)
         return
       }
-      if (typing) return
       if (event.key === 'Escape') {
         setOpen(false)
         return
       }
+      if (typing) return
       if (!event.ctrlKey && !event.metaKey && !event.altKey) {
         const map: Record<string, string> = { '1': '/', '2': '/history', '3': '/stats', '4': '/models', '5': '/about' }
         if (map[event.key]) {

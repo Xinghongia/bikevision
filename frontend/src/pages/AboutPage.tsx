@@ -120,7 +120,7 @@ export default function AboutPage() {
 
       <div className="metric-grid">
         <MetricCard
-          label="训练图片"
+          label="数据集图片"
           value={info?.dataset_images ?? 0}
           unit="张"
           icon={<Database size={15} />}

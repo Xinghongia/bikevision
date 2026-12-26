@@ -1,4 +1,4 @@
-import { CircleCheck, CircleAlert, TriangleAlert, X } from 'lucide-react'
+import { CircleCheck, CircleAlert, Info, X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useEffect, useState } from 'react'
 
@@ -26,7 +26,7 @@ toast.info = (title: string, desc?: string) => toast('info', title, desc)
 const ICONS: Record<ToastKind, ReactNode> = {
   success: <CircleCheck size={16} />,
   error: <CircleAlert size={16} />,
-  info: <TriangleAlert size={16} />,
+  info: <Info size={16} />,
 }
 
 const COLORS: Record<ToastKind, string> = {

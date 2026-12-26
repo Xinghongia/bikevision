@@ -11,8 +11,11 @@ import './styles/components.css'
 import './styles/pages.css'
 import './styles/overlays.css'
 import App from './App'
+import { rememberApiKeyFromUrl } from './api/client'
 import { ThemeProvider, useTheme } from './theme/ThemeProvider'
 import { antdTheme } from './theme/antdTheme'
+
+rememberApiKeyFromUrl()
 
 function ThemedApp() {
   const { mode } = useTheme()

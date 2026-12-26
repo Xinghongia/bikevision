@@ -52,7 +52,87 @@ export interface JobResponse {
   error: string | null
   result_url: string | null
   detection_id: string | null
+  original_name: string | null
+  tracking: boolean
+  crossings: number | null
+  unique_tracks: number | null
   created_at: string
+}
+
+export interface FrameResponse {
+  detections: DetectionBox[]
+  elapsed_ms: number
+  width: number
+  height: number
+  detection_count: number
+}
+
+export interface CorrectionBox {
+  class_id?: number
+  class_name?: string
+  confidence?: number
+  bbox: number[]
+  source?: string | null
+}
+
+export interface CompareResult {
+  record_id: string
+  model_name: string
+  base_model: string
+  detection_count: number
+  avg_conf: number
+  max_conf: number
+  elapsed_ms: number
+  image_url: string
+  detections: DetectionBox[]
+}
+
+export interface HeatmapResponse {
+  cols: number
+  rows: number
+  cells: { x: number; y: number; value: number }[]
+  total_boxes: number
+  image_count: number
+}
+
+export interface EvaluationRow {
+  model: string
+  dataset: string
+  group: string
+  precision: number
+  recall: number
+  mAP50: number
+  mAP50_95: number
+}
+
+export interface EvaluationArtifact {
+  title: string
+  url: string
+}
+
+export interface EvaluationData {
+  rows: EvaluationRow[]
+  compare: {
+    baseline?: Record<string, number | string>
+    finetuned?: Record<string, number | string>
+  } | null
+  artifacts: EvaluationArtifact[]
+}
+
+export interface DatasetSummary {
+  records: number
+  image_records: number
+  video_records: number
+  total_boxes: number
+  corrected_records: number
+  corrected_list: {
+    id: string
+    original_name: string
+    media_type: string
+    model_name: string
+    corrected_at: string
+    box_count: number
+  }[]
 }
 
 export interface RecordItem {

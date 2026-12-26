@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ImageUp, Play } from 'lucide-react'
 import { Button } from 'antd'
-import { detectImage } from '../../api/client'
+import { detectImage, getErrorMessage } from '../../api/client'
 import FileDropZone from '../../components/FileDropZone'
 import Panel from '../../components/Panel'
 import { toast } from '../../components/Toast'
@@ -10,11 +10,12 @@ import ResultInspector from './ResultInspector'
 
 interface Props {
   conf: number
+  classes: string[]
   onBusyChange: (busy: boolean) => void
   models: ModelListResponse | null
 }
 
-export default function ImageDetect({ conf, onBusyChange, models }: Props) {
+export default function ImageDetect({ conf, classes, onBusyChange, models }: Props) {
   const [files, setFiles] = useState<File[]>([])
   const [preview, setPreview] = useState<string | null>(null)
   const [result, setResult] = useState<DetectionResponse | null>(null)
@@ -40,7 +41,7 @@ export default function ImageDetect({ conf, onBusyChange, models }: Props) {
     setLoading(true)
     setUpload(0)
     try {
-      const data = await detectImage(files[0], { conf, onUploadProgress: setUpload })
+      const data = await detectImage(files[0], { conf, classes, onUploadProgress: setUpload })
       setResult(data)
       if (data.detection_count > 0) {
         toast.success(`检测到 ${data.detection_count} 辆自行车`, `耗时 ${data.elapsed_ms} ms`)
@@ -48,7 +49,7 @@ export default function ImageDetect({ conf, onBusyChange, models }: Props) {
         toast.info('没有发现自行车', '可以降低置信度阈值再试')
       }
     } catch (error) {
-      toast.error('检测失败', error instanceof Error ? error.message : '未知错误')
+      toast.error('检测失败', getErrorMessage(error))
     } finally {
       setLoading(false)
     }
@@ -71,6 +72,7 @@ export default function ImageDetect({ conf, onBusyChange, models }: Props) {
     >
       <FileDropZone
         accept="image/jpeg,image/png,image/bmp,image/webp"
+        maxSizeMb={10}
         hint="支持 jpg / png / bmp / webp，最大 10MB"
         files={files}
         onChange={(next) => {

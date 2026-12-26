@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Images, Play, Zap } from 'lucide-react'
 import { Button } from 'antd'
-import { detectBatch } from '../../api/client'
+import { detectBatch, getErrorMessage } from '../../api/client'
 import FileDropZone from '../../components/FileDropZone'
 import Panel from '../../components/Panel'
 import { toast } from '../../components/Toast'
@@ -9,10 +9,11 @@ import type { BatchResponse } from '../../types'
 
 interface Props {
   conf: number
+  classes: string[]
   onBusyChange: (busy: boolean) => void
 }
 
-export default function BatchDetect({ conf, onBusyChange }: Props) {
+export default function BatchDetect({ conf, classes, onBusyChange }: Props) {
   const [files, setFiles] = useState<File[]>([])
   const [result, setResult] = useState<BatchResponse | null>(null)
   const [loading, setLoading] = useState(false)
@@ -27,14 +28,14 @@ export default function BatchDetect({ conf, onBusyChange }: Props) {
     setLoading(true)
     setUpload(0)
     try {
-      const data = await detectBatch(files, { conf, onUploadProgress: setUpload })
+      const data = await detectBatch(files, { conf, classes, onUploadProgress: setUpload })
       setResult(data)
       toast.success(
         `批量完成：${data.total} 张图`,
         `共检出 ${data.total_bicycles} 辆，总耗时 ${data.elapsed_ms} ms`,
       )
     } catch (error) {
-      toast.error('批量检测失败', error instanceof Error ? error.message : '未知错误')
+      toast.error('批量检测失败', getErrorMessage(error))
     } finally {
       setLoading(false)
     }
@@ -53,6 +54,7 @@ export default function BatchDetect({ conf, onBusyChange }: Props) {
           }}
           multiple
           maxFiles={12}
+          maxSizeMb={10}
         />
         <div style={{ marginTop: 14, display: 'flex', alignItems: 'center', gap: 12 }}>
           <Button
@@ -62,7 +64,7 @@ export default function BatchDetect({ conf, onBusyChange }: Props) {
             disabled={files.length === 0}
             onClick={() => void run()}
           >
-            检测 {files.length || ''} 张
+            {files.length ? `检测 ${files.length} 张` : '开始检测'}
           </Button>
           {loading && upload > 0 && upload < 100 && (
             <span className="mono" style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>

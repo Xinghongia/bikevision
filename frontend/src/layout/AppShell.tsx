@@ -2,6 +2,8 @@ import {
   Activity,
   ChartColumn,
   Cpu,
+  Database,
+  FlaskConical,
   History,
   Info,
   Moon,
@@ -35,6 +37,8 @@ const NAV_GROUPS: { group: string; items: NavEntry[] }[] = [
     group: '分析',
     items: [
       { to: '/stats', label: '统计看板', icon: <ChartColumn size={16} /> },
+      { to: '/evaluation', label: '模型评估', icon: <FlaskConical size={16} /> },
+      { to: '/dataset', label: '数据集', icon: <Database size={16} /> },
       { to: '/models', label: '模型中心', icon: <Cpu size={16} /> },
       { to: '/about', label: '系统信息', icon: <Info size={16} /> },
     ],
@@ -45,23 +49,24 @@ const TITLES: Record<string, string> = {
   '/': '检测工作台',
   '/history': '历史记录',
   '/stats': '统计看板',
+  '/evaluation': '模型评估',
+  '/dataset': '数据集',
   '/models': '模型中心',
   '/about': '系统信息',
 }
 
-function useClock() {
+function Clock() {
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 1000)
     return () => window.clearInterval(timer)
   }, [])
-  return now
+  return <div className="mono" style={{ marginTop: 5 }}>{now.toLocaleTimeString('zh-CN', { hour12: false })}</div>
 }
 
 export default function AppShell() {
   const { mode, toggle } = useTheme()
   const location = useLocation()
-  const now = useClock()
   const [online, setOnline] = useState<boolean | null>(null)
   const [collapsed, setCollapsed] = useState(
     () => localStorage.getItem('yolo-rail') === '1',
@@ -89,7 +94,9 @@ export default function AppShell() {
     }
   }, [])
 
-  const currentTitle = TITLES[location.pathname] ?? '检测工作台'
+  const currentTitle = location.pathname.startsWith('/history/')
+    ? '记录详情'
+    : TITLES[location.pathname] ?? '检测工作台'
 
   return (
     <div className="app-shell">
@@ -141,9 +148,7 @@ export default function AppShell() {
               <span className={`status-dot${online === false ? ' offline' : ''}`} />
               {online === null ? '连接中…' : online ? '服务在线' : '服务离线'}
             </div>
-            <div className="mono" style={{ marginTop: 5 }}>
-              {now.toLocaleTimeString('zh-CN', { hour12: false })}
-            </div>
+            <Clock />
           </div>
         )}
       </aside>
@@ -156,7 +161,7 @@ export default function AppShell() {
           </div>
 
           <div className="topbar-actions">
-            <span className={`tag-chip ${online === false ? 'rose' : 'accent'}`}>
+            <span className={`tag-chip ${online === null ? '' : online ? 'accent' : 'rose'}`}>
               <span
                 style={{
                   width: 5,
@@ -165,7 +170,7 @@ export default function AppShell() {
                   background: 'currentColor',
                 }}
               />
-              {online === false ? '服务离线' : '服务运行中'}
+              {online === null ? '连接中' : online ? '服务运行中' : '服务离线'}
             </span>
             <button
               type="button"

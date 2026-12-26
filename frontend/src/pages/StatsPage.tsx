@@ -1,6 +1,8 @@
 import {
   ChartColumn,
   Cpu,
+  Download,
+  Flame,
   Gauge,
   Images,
   ScanLine,
@@ -9,18 +11,21 @@ import {
   Zap,
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { DatePicker, Spin } from 'antd'
+import { Button, DatePicker, Spin } from 'antd'
 import dayjs from 'dayjs'
 import type { Dayjs } from 'dayjs'
 import type { EChartsOption } from 'echarts'
 import {
   getConfidence,
   getDaily,
+  getHeatmap,
   getModelStats,
   getPerImage,
   getStatsRange,
+  getSummary,
 } from '../api/client'
-import Chart, { useBaseOption, useChartPalette } from '../components/Chart'
+import type { StatsRangeParams } from '../api/client'
+import Chart, { exportChartPng, useBaseOption, useChartPalette } from '../components/Chart'
 import MetricCard from '../components/MetricCard'
 import PageHead from '../components/PageHead'
 import Panel from '../components/Panel'
@@ -29,11 +34,13 @@ import type {
   BucketPoint,
   ConfidenceBin,
   DailyPoint,
+  HeatmapResponse,
   ModelStat,
   RangeStats,
 } from '../types'
 
 const PRESETS = [
+  { key: 'all', label: '全部' },
   { key: 'today', label: '今天' },
   { key: '7', label: '近 7 天' },
   { key: '14', label: '近 14 天' },
@@ -43,49 +50,61 @@ const PRESETS = [
 
 type PresetKey = (typeof PRESETS)[number]['key']
 
-function resolveRange(preset: PresetKey | 'custom', custom: [Dayjs, Dayjs] | null) {
+function resolveParams(
+  preset: PresetKey | 'custom',
+  custom: [Dayjs, Dayjs] | null,
+): StatsRangeParams {
+  if (preset === 'all') return { all: true }
   const today = dayjs()
   if (preset === 'today') {
     return { start: today.format('YYYY-MM-DD'), end: today.format('YYYY-MM-DD') }
   }
-  if (preset === 'custom' && custom) {
-    return { start: custom[0].format('YYYY-MM-DD'), end: custom[1].format('YYYY-MM-DD') }
+  if (preset === 'custom') {
+    if (custom) {
+      return { start: custom[0].format('YYYY-MM-DD'), end: custom[1].format('YYYY-MM-DD') }
+    }
+    return {
+      start: today.subtract(6, 'day').format('YYYY-MM-DD'),
+      end: today.format('YYYY-MM-DD'),
+    }
   }
-  const days = preset === 'custom' ? 7 : Number(preset)
   return {
-    start: today.subtract(days - 1, 'day').format('YYYY-MM-DD'),
+    start: today.subtract(Number(preset) - 1, 'day').format('YYYY-MM-DD'),
     end: today.format('YYYY-MM-DD'),
   }
 }
 
 export default function StatsPage() {
-  const [preset, setPreset] = useState<PresetKey | 'custom'>('7')
+  const [preset, setPreset] = useState<PresetKey | 'custom'>('all')
   const [custom, setCustom] = useState<[Dayjs, Dayjs] | null>(null)
   const [range, setRange] = useState<RangeStats | null>(null)
   const [daily, setDaily] = useState<DailyPoint[]>([])
   const [confidence, setConfidence] = useState<ConfidenceBin[]>([])
   const [perImage, setPerImage] = useState<BucketPoint[]>([])
   const [models, setModels] = useState<ModelStat[]>([])
+  const [heatmap, setHeatmap] = useState<HeatmapResponse | null>(null)
+  const [totalRecords, setTotalRecords] = useState(0)
   const [loading, setLoading] = useState(true)
 
   const load = useCallback(async () => {
     setLoading(true)
-    const bounds = resolveRange(preset, custom)
+    const params = resolveParams(preset, custom)
     try {
-      const params = { start: bounds.start, end: bounds.end }
-      const [rangeData, dailyData, confidenceData, perImageData, modelData] =
+      const [rangeData, dailyData, confidenceData, perImageData, modelData, heatmapData] =
         await Promise.all([
           getStatsRange(params),
           getDaily(params),
           getConfidence(params),
           getPerImage(params),
           getModelStats(params),
+          getHeatmap(params),
         ])
       setRange(rangeData)
       setDaily(dailyData)
       setConfidence(confidenceData)
       setPerImage(perImageData)
       setModels(modelData)
+      setHeatmap(heatmapData)
     } catch {
       toast.error('统计加载失败', '请确认后端在线')
     } finally {
@@ -97,10 +116,91 @@ export default function StatsPage() {
     void load()
   }, [load])
 
+  useEffect(() => {
+    void getSummary()
+      .then((summary) => setTotalRecords(summary.total_detections))
+      .catch(() => setTotalRecords(0))
+  }, [loading])
+
   const palette = useChartPalette()
   const base = useBaseOption()
 
   const hasData = (range?.detections ?? 0) > 0
+  const hasImageData = perImage.some((bucket) => bucket.count > 0)
+  const hasBoxes = confidence.some((bin) => bin.count > 0)
+  const hasModels = models.length > 0
+  const hasHeatmap = (heatmap?.total_boxes ?? 0) > 0
+
+  const heatmapOption = useMemo<EChartsOption>(() => {
+    const cols = heatmap?.cols ?? 12
+    const rows = heatmap?.rows ?? 8
+    const data = (heatmap?.cells ?? []).map((cell) => [cell.x, cell.y, cell.value])
+    const max = Math.max(1, ...data.map((item) => item[2] as number))
+    return {
+      ...base,
+      legend: { show: false },
+      grid: { left: 8, right: 24, top: 12, bottom: 30, containLabel: true },
+      tooltip: {
+        ...(base.tooltip as object),
+        trigger: 'item',
+        formatter: (params: unknown) => {
+          const value = (params as { value?: [number, number, number] }).value ?? [0, 0, 0]
+          return `横向 ${value[0] + 1}/${cols} · 纵向 ${value[1] + 1}/${rows}<br/>${value[2]} 个框`
+        },
+      },
+      xAxis: {
+        type: 'category',
+        data: Array.from({ length: cols }, (_, index) => `${Math.round((index / cols) * 100)}%`),
+        axisLine: { show: false },
+        axisTick: { show: false },
+        splitArea: { show: false },
+        axisLabel: { color: palette.text, fontSize: 9 },
+        name: '横向位置',
+        nameLocation: 'middle',
+        nameGap: 22,
+        nameTextStyle: { color: palette.text, fontSize: 10 },
+      },
+      yAxis: {
+        type: 'category',
+        data: Array.from({ length: rows }, (_, index) => `${Math.round((index / rows) * 100)}%`),
+        inverse: true,
+        axisLine: { show: false },
+        axisTick: { show: false },
+        splitArea: { show: false },
+        axisLabel: { color: palette.text, fontSize: 9 },
+      },
+      visualMap: {
+        min: 0,
+        max,
+        calculable: false,
+        orient: 'vertical',
+        right: 0,
+        top: 'center',
+        itemWidth: 10,
+        itemHeight: 80,
+        textStyle: { color: palette.text, fontSize: 9 },
+        inRange: { color: [palette.grid, palette.violet, palette.rose] },
+      },
+      series: [
+        {
+          type: 'heatmap',
+          data,
+          itemStyle: { borderColor: palette.surfaceSolid, borderWidth: 1, borderRadius: 3 },
+          emphasis: { itemStyle: { borderColor: palette.textStrong, borderWidth: 1 } },
+        },
+      ],
+    }
+  }, [base, heatmap, palette])
+  const exportButton = (domId: string, name: string) => (
+    <Button
+      size="small"
+      type="text"
+      icon={<Download size={13} />}
+      onClick={() => exportChartPng(domId, name, palette.surfaceSolid)}
+    >
+      导出 PNG
+    </Button>
+  )
 
   const trendLabel = useMemo(() => {
     if (!daily.length) return ''
@@ -112,7 +212,7 @@ export default function StatsPage() {
   const trendOption = useMemo<EChartsOption>(
     () => ({
       ...base,
-      grid: { left: 8, right: 16, top: 34, bottom: 6, containLabel: true },
+      grid: { left: 8, right: 16, top: 38, bottom: 6, containLabel: true },
       xAxis: {
         type: 'category',
         data: daily.map((point) => point.date.slice(5)),
@@ -128,16 +228,12 @@ export default function StatsPage() {
       yAxis: [
         {
           type: 'value',
-          name: '次数',
-          nameTextStyle: { color: palette.text, fontSize: 10 },
           splitLine: { lineStyle: { color: palette.grid, type: 'dashed' } },
           axisLabel: { color: palette.text, fontSize: 10 },
           minInterval: 1,
         },
         {
           type: 'value',
-          name: '辆',
-          nameTextStyle: { color: palette.text, fontSize: 10 },
           splitLine: { show: false },
           axisLabel: { color: palette.text, fontSize: 10 },
           minInterval: 1,
@@ -206,7 +302,7 @@ export default function StatsPage() {
         data: confidence.map((bin) => bin.range),
         axisLine: { lineStyle: { color: palette.grid } },
         axisTick: { show: false },
-        axisLabel: { color: palette.text, fontSize: 9, rotate: 32 },
+        axisLabel: { color: palette.text, fontSize: 10, rotate: 32 },
       },
       yAxis: {
         type: 'value',
@@ -294,23 +390,34 @@ export default function StatsPage() {
         right: 0,
         textStyle: { color: palette.text, fontSize: 10 },
       },
-      grid: { left: 8, right: 16, top: 32, bottom: 6, containLabel: true },
+      grid: { left: 8, right: 16, top: 38, bottom: 6, containLabel: true },
       xAxis: {
         type: 'category',
         data: models.map((row) => row.model),
         axisLine: { lineStyle: { color: palette.grid } },
         axisTick: { show: false },
-        axisLabel: { color: palette.text, fontSize: 9, interval: 0, rotate: 18 },
+        axisLabel: { color: palette.text, fontSize: 10, interval: 0, rotate: 18 },
       },
-      yAxis: {
-        type: 'value',
-        splitLine: { lineStyle: { color: palette.grid, type: 'dashed' } },
-        axisLabel: { color: palette.text, fontSize: 10 },
-      },
+      yAxis: [
+        {
+          type: 'value',
+          splitLine: { lineStyle: { color: palette.grid, type: 'dashed' } },
+          axisLabel: { color: palette.text, fontSize: 10 },
+          minInterval: 1,
+        },
+        {
+          type: 'value',
+          splitLine: { show: false },
+          axisLabel: { color: palette.text, fontSize: 10 },
+          min: 0,
+          max: 100,
+        },
+      ],
       series: [
         {
           name: '检测次数',
           type: 'bar',
+          yAxisIndex: 0,
           data: models.map((row) => row.count),
           barMaxWidth: 26,
           itemStyle: { borderRadius: [4, 4, 0, 0], color: palette.cyan },
@@ -318,6 +425,7 @@ export default function StatsPage() {
         {
           name: '平均置信度 %',
           type: 'line',
+          yAxisIndex: 1,
           smooth: true,
           symbol: 'diamond',
           symbolSize: 8,
@@ -417,6 +525,28 @@ export default function StatsPage() {
         />
       </div>
 
+      {!loading && range && !hasData && (
+        <div className="stats-banner">
+          <span>
+            {totalRecords > 0
+              ? `所选时间范围内没有检测记录，历史共有 ${totalRecords} 条。`
+              : '还没有任何检测记录，先去检测工作台试一张图片或视频吧。'}
+          </span>
+          {totalRecords > 0 && preset !== 'all' && (
+            <button
+              type="button"
+              className="range-chip active"
+              onClick={() => {
+                setPreset('all')
+                setCustom(null)
+              }}
+            >
+              查看全部
+            </button>
+          )}
+        </div>
+      )}
+
       {loading ? (
         <div style={{ display: 'grid', placeItems: 'center', padding: 80 }}>
           <Spin />
@@ -428,27 +558,73 @@ export default function StatsPage() {
               title="检测趋势"
               icon={<TrendingUp size={15} />}
               sub={trendLabel}
+              extra={hasData ? exportButton('chart-trend', '检测趋势') : undefined}
             >
               {hasData ? (
-                <Chart option={trendOption} height={260} />
+                <Chart domId="chart-trend" option={trendOption} height={260} />
               ) : (
                 <div className="nodata-hint">所选时间内还没有检测记录</div>
               )}
             </Panel>
           </div>
           <div className="chart-cell span-5">
-            <Panel title="每图自行车数分布" icon={<Images size={15} />} sub="跟随时间范围">
-              <Chart option={perImageOption} height={260} />
+            <Panel
+              title="每图自行车数分布"
+              icon={<Images size={15} />}
+              sub="跟随时间范围"
+              extra={hasImageData ? exportButton('chart-per-image', '每图自行车数分布') : undefined}
+            >
+              {hasImageData ? (
+                <Chart domId="chart-per-image" option={perImageOption} height={260} />
+              ) : (
+                <div className="nodata-hint">所选时间内还没有图片记录</div>
+              )}
             </Panel>
           </div>
           <div className="chart-cell span-6">
-            <Panel title="置信度分布" icon={<ChartColumn size={15} />} sub="跟随时间范围">
-              <Chart option={confidenceOption} height={230} />
+            <Panel
+              title="置信度分布"
+              icon={<ChartColumn size={15} />}
+              sub="跟随时间范围"
+              extra={hasBoxes ? exportButton('chart-confidence', '置信度分布') : undefined}
+            >
+              {hasBoxes ? (
+                <Chart domId="chart-confidence" option={confidenceOption} height={230} />
+              ) : (
+                <div className="nodata-hint">所选时间内没有检出自行车</div>
+              )}
             </Panel>
           </div>
           <div className="chart-cell span-6">
-            <Panel title="模型使用情况" icon={<Cpu size={15} />} sub="跟随时间范围">
-              <Chart option={modelOption} height={230} />
+            <Panel
+              title="模型使用情况"
+              icon={<Cpu size={15} />}
+              sub="跟随时间范围"
+              extra={hasModels ? exportButton('chart-model', '模型使用情况') : undefined}
+            >
+              {hasModels ? (
+                <Chart domId="chart-model" option={modelOption} height={230} />
+              ) : (
+                <div className="nodata-hint">所选时间内还没有模型使用记录</div>
+              )}
+            </Panel>
+          </div>
+          <div className="chart-cell span-12">
+            <Panel
+              title="检测框位置热力"
+              icon={<Flame size={15} />}
+              sub={
+                heatmap && hasHeatmap
+                  ? `${heatmap.image_count} 张图片 · ${heatmap.total_boxes} 个框 · 按框中心点归一化`
+                  : '只统计图片记录'
+              }
+              extra={hasHeatmap ? exportButton('chart-heatmap', '检测框位置热力') : undefined}
+            >
+              {hasHeatmap ? (
+                <Chart domId="chart-heatmap" option={heatmapOption} height={240} />
+              ) : (
+                <div className="nodata-hint">所选时间内没有可用的图片检测框</div>
+              )}
             </Panel>
           </div>
         </div>
