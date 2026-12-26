@@ -34,9 +34,18 @@ COPY ml/datasets/combined/stats.json ./ml/datasets/combined/stats.json
 COPY ml/datasets/cyclist/stats.json ./ml/datasets/cyclist/stats.json
 COPY ml/datasets/bicycle/stats.json ./ml/datasets/bicycle/stats.json
 COPY ml/runs/compare.json \
-     ml/runs/eval_combined_test_metrics.json \
-     ml/runs/eval_cyclist_yolo26n_test_metrics.json \
+     ml/runs/eval_*_metrics.json \
      ./ml/runs/
+COPY ml/runs/combined_yolo26n/confusion_matrix.png \
+     ml/runs/combined_yolo26n/confusion_matrix_normalized.png \
+     ml/runs/combined_yolo26n/BoxPR_curve.png \
+     ml/runs/combined_yolo26n/BoxF1_curve.png \
+     ml/runs/combined_yolo26n/results.png \
+     ./ml/runs/combined_yolo26n/
+COPY ml/runs/cyclist_yolo26n/confusion_matrix.png \
+     ml/runs/cyclist_yolo26n/BoxPR_curve.png \
+     ml/runs/cyclist_yolo26n/results.png \
+     ./ml/runs/cyclist_yolo26n/
 
 COPY --from=frontend /build/frontend/dist ./frontend/dist
 

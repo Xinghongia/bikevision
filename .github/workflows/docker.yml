@@ -85,6 +85,13 @@ jobs:
 
           curl -fsS http://127.0.0.1:8000/api/models | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['active']['name']=='combined_yolo26n_best', d['active']; assert d['active']['device']=='cpu'; print('models ok')"
           curl -fsS -o /dev/null -w 'index %{http_code}\n' http://127.0.0.1:8000/
+          # 新增页面：模型评估（数据 + 静态图）、数据集、统计热力图、SPA 路由回退
+          curl -fsS http://127.0.0.1:8000/api/models/evaluation | python3 -c "import json,sys; d=json.load(sys.stdin); assert len(d['rows'])==8 and len(d['artifacts'])==8, (len(d['rows']), len(d['artifacts'])); assert d.get('compare'); print('evaluation ok')"
+          curl -fsS -o /dev/null -w 'eval asset %{http_code}\n' http://127.0.0.1:8000/evaluation-assets/combined_yolo26n/confusion_matrix.png
+          curl -fsS http://127.0.0.1:8000/api/dataset/summary | python3 -c "import json,sys; d=json.load(sys.stdin); assert 'records' in d; print('dataset ok')"
+          curl -fsS 'http://127.0.0.1:8000/api/stats/heatmap?all=true' | python3 -c "import json,sys; d=json.load(sys.stdin); assert len(d['cells'])==96, len(d['cells']); print('heatmap ok')"
+          curl -fsS -o /dev/null -w 'spa dataset %{http_code}\n' http://127.0.0.1:8000/dataset
+          curl -fsS -o /dev/null -w 'spa evaluation %{http_code}\n' http://127.0.0.1:8000/evaluation
 
           echo '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIfIiEmKzcvJik0KSEiMEExNDk7Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozv/wAARCABAAEADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDaooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//Z' | base64 -d > /tmp/test.jpg
           curl -fsS -X POST -F 'file=@/tmp/test.jpg;type=image/jpeg' http://127.0.0.1:8000/api/detect/image | python3 -c "import json,sys; d=json.load(sys.stdin); print('detect ok, boxes =', d['detection_count'])"

@@ -9,6 +9,11 @@ services:
     environment:
       YOLO_APP_DEVICE: cpu
       YOLO_APP_MODEL_PATH: /app/ml/weights/combined_yolo26n_best.onnx
+      # 可选加固（默认关闭）。API Key 开启后，除 /api/health 外的 /api 请求
+      # 需带 X-API-Key；网页端先访问一次 http://服务器IP:8000/?api_key=密钥 自动保存。
+      # YOLO_APP_API_KEY: change-me
+      # 每个 IP 每分钟最多检测请求数，0 表示不限
+      # YOLO_APP_UPLOAD_RATE_LIMIT: "30"
     volumes:
       - bikevision-data:/app/backend/data
     restart: unless-stopped
