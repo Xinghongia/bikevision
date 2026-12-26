@@ -195,18 +195,26 @@ class Detector:
     # ---------------------------- 推理 ----------------------------
 
     def detect(
-        self, images: list[np.ndarray], conf: float | None = None
+        self,
+        images: list[np.ndarray],
+        conf: float | None = None,
+        classes: set[str] | None = None,
     ) -> list[list[dict]]:
-        """输入 BGR 图片列表，返回每张图的自行车检测结果。"""
+        """输入 BGR 图片列表，返回每张图的检测结果（默认只保留 bicycle）。"""
         if not images:
             return []
         threshold = conf if conf is not None else self.conf_threshold
+        targets = (
+            {name.lower() for name in classes}
+            if classes
+            else {settings.bicycle_class_name.lower()}
+        )
         if self._backend == "onnx":
-            return [self._detect_onnx(image, threshold) for image in images]
-        return self._detect_torch(images, threshold)
+            return [self._detect_onnx(image, threshold, targets) for image in images]
+        return self._detect_torch(images, threshold, targets)
 
     def _detect_torch(
-        self, images: list[np.ndarray], threshold: float
+        self, images: list[np.ndarray], threshold: float, targets: set[str]
     ) -> list[list[dict]]:
         if self.model is None:
             return [[] for _ in images]
@@ -221,20 +229,19 @@ class Detector:
                 verbose=False,
             )
 
-        target = settings.bicycle_class_name.lower()
         output: list[list[dict]] = []
         for result in results:
             detections: list[dict] = []
             for box in result.boxes:
                 cls_id = int(box.cls.item())
-                name = str(result.names.get(cls_id, cls_id))
-                if name.lower() != target:
+                name = str(result.names.get(cls_id, cls_id)).lower()
+                if name not in targets:
                     continue
                 x1, y1, x2, y2 = (float(v) for v in box.xyxy[0].tolist())
                 detections.append(
                     {
                         "class_id": cls_id,
-                        "class_name": target,
+                        "class_name": name,
                         "confidence": round(float(box.conf.item()), 4),
                         "bbox": [round(x1, 1), round(y1, 1), round(x2, 1), round(y2, 1)],
                     }
@@ -242,7 +249,9 @@ class Detector:
             output.append(detections)
         return output
 
-    def _detect_onnx(self, image: np.ndarray, threshold: float) -> list[dict]:
+    def _detect_onnx(
+        self, image: np.ndarray, threshold: float, targets: set[str]
+    ) -> list[dict]:
         if self.session is None:
             return []
 
@@ -260,8 +269,10 @@ class Detector:
         if prediction.ndim != 2 or prediction.size == 0:
             return []
 
-        target = settings.bicycle_class_name.lower()
         names = self._names
+
+        def class_name_of(cls_id: int) -> str:
+            return str(names.get(int(cls_id), cls_id)).lower()
 
         # 端到端导出（已含 NMS）：每行 x1, y1, x2, y2, conf, cls
         if self._end2end and prediction.shape[1] == 6:
@@ -272,7 +283,7 @@ class Detector:
             for box, score, cls_id in zip(boxes_xyxy, scores, class_ids):
                 if score < threshold:
                     continue
-                if str(names.get(int(cls_id), cls_id)).lower() != target:
+                if class_name_of(int(cls_id)) not in targets:
                     continue
                 rows.append((box, float(score), int(cls_id)))
             if not rows:
@@ -299,7 +310,7 @@ class Detector:
             class_ids = class_ids[mask]
 
             class_mask = np.array(
-                [str(names.get(int(cls_id), cls_id)).lower() == target for cls_id in class_ids]
+                [class_name_of(int(cls_id)) in targets for cls_id in class_ids]
             )
             if not class_mask.any():
                 return []
@@ -330,7 +341,7 @@ class Detector:
         return [
             {
                 "class_id": int(cls_id),
-                "class_name": target,
+                "class_name": class_name_of(int(cls_id)),
                 "confidence": round(float(score), 4),
                 "bbox": [round(float(value), 1) for value in box],
             }

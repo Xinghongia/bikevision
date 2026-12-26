@@ -57,7 +57,57 @@ class JobResponse(BaseModel):
     error: str | None = None
     result_url: str | None = None
     detection_id: str | None = None
+    original_name: str | None = None
+    tracking: bool = False
+    crossings: int | None = None
+    unique_tracks: int | None = None
     created_at: str
+
+
+class FrameResponse(BaseModel):
+    detections: list[DetectionBox]
+    elapsed_ms: int
+    width: int
+    height: int
+    detection_count: int
+
+
+class CorrectionBox(BaseModel):
+    class_id: int = 0
+    class_name: str = "bicycle"
+    confidence: float = 1.0
+    bbox: list[float] = Field(description="[x1, y1, x2, y2]")
+    source: str | None = None
+
+
+class CorrectionPayload(BaseModel):
+    boxes: list[CorrectionBox] | None = None
+
+
+class CompareResponse(BaseModel):
+    record_id: str
+    model_name: str
+    base_model: str
+    detection_count: int
+    avg_conf: float
+    max_conf: float
+    elapsed_ms: int
+    image_url: str
+    detections: list[DetectionBox]
+
+
+class HeatmapCell(BaseModel):
+    x: int
+    y: int
+    value: int
+
+
+class HeatmapResponse(BaseModel):
+    cols: int
+    rows: int
+    cells: list[HeatmapCell]
+    total_boxes: int
+    image_count: int
 
 
 class RecordItem(BaseModel):

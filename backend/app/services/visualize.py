@@ -34,6 +34,15 @@ def draw_detections(image: np.ndarray, detections: list[dict]) -> np.ndarray:
     return canvas
 
 
+def image_dimensions(path: Path) -> tuple[int, int] | None:
+    """读取图片宽高（W, H）；解码失败返回 None。"""
+    image = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
+    if image is None:
+        return None
+    height, width = image.shape[:2]
+    return int(width), int(height)
+
+
 def imwrite_unicode(path: Path, image: np.ndarray, ext: str = ".jpg") -> None:
     """cv2.imwrite 不支持中文路径，统一走 imencode + tofile。"""
     ok, buf = cv2.imencode(ext, image)

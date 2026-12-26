@@ -22,7 +22,7 @@ from ..services.detector import get_detector
 
 router = APIRouter(prefix="/api/system", tags=["system"])
 
-APP_VERSION = "0.2.0"
+APP_VERSION = "0.3.0"
 
 
 def _dir_size_mb(path) -> float:

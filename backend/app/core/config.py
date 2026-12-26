@@ -14,6 +14,7 @@ RESULT_DIR = DATA_DIR / "results"
 WEIGHTS_DIR = PROJECT_ROOT / "ml" / "weights"
 DB_PATH = DATA_DIR / "app.db"
 ACTIVE_MODEL_FILE = DATA_DIR / "active_model.txt"
+CONF_FILE = DATA_DIR / "conf.txt"
 
 for _dir in (DATA_DIR, UPLOAD_DIR, RESULT_DIR, WEIGHTS_DIR):
     _dir.mkdir(parents=True, exist_ok=True)
@@ -45,6 +46,10 @@ class Settings(BaseSettings):
     max_batch_images: int = 12
     video_batch_frames: int = 8
     bicycle_class_name: str = "bicycle"
+    # 部署加固（默认关闭）：设置 API Key 后所有 /api 请求需带 X-API-Key；
+    # 上传限流为每 IP 每分钟最多多少次检测请求，0 表示不限。
+    api_key: str | None = None
+    upload_rate_limit: int = 0
     cors_origins: list[str] = [
         "http://localhost:5173",
         "http://127.0.0.1:5173",

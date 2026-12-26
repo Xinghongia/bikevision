@@ -11,7 +11,13 @@ from pydantic import BaseModel, Field
 
 from ..core.config import DATA_DIR
 from ..repositories import detections as detection_repo
-from ..schemas import PageResponse, RecordItem
+from ..schemas import (
+    CompareResponse,
+    CorrectionPayload,
+    PageResponse,
+    RecordItem,
+)
+from ..services.detection_service import compare_record
 
 router = APIRouter(prefix="/api/records", tags=["history"])
 
@@ -51,8 +57,25 @@ def record_filters() -> dict:
 
 
 @router.get("/export")
-def export_records() -> StreamingResponse:
-    rows = detection_repo.all_for_export()
+def export_records(
+    media_type: str | None = Query(None, pattern="^(image|video)$"),
+    keyword: str | None = Query(None, max_length=80),
+    model_name: str | None = Query(None, max_length=80),
+    ids: str | None = Query(None, max_length=4000, description="逗号分隔的记录 ID"),
+    sort_by: str = Query(
+        "created_at", pattern="^(created_at|detection_count|avg_conf|elapsed_ms)$"
+    ),
+    order: str = Query("desc", pattern="^(asc|desc)$"),
+) -> StreamingResponse:
+    id_list = [item for item in (ids or "").split(",") if item][:200]
+    rows = detection_repo.export_rows(
+        media_type=media_type,
+        keyword=keyword,
+        model_name=model_name,
+        ids=id_list or None,
+        sort_by=sort_by,
+        order=order,
+    )
     buffer = io.StringIO()
     buffer.write("\ufeff")  # Excel 打开中文不乱码
     writer = csv.writer(buffer)
@@ -119,3 +142,24 @@ def bulk_delete(payload: BulkDeletePayload) -> dict:
                 path.unlink(missing_ok=True)
     deleted = detection_repo.delete_many(payload.ids)
     return {"ok": True, "deleted": len(deleted), "ids": deleted}
+
+
+@router.put("/{record_id}/corrections")
+def save_corrections(record_id: str, payload: CorrectionPayload) -> dict:
+    """保存人工修正后的框；boxes 传 null 表示清除修正、恢复原始检测结果。"""
+    boxes = None if payload.boxes is None else [box.model_dump() for box in payload.boxes]
+    record = detection_repo.set_corrections(record_id, boxes)
+    if record is None:
+        raise HTTPException(status_code=404, detail="记录不存在")
+    return record
+
+
+class ComparePayload(BaseModel):
+    model: str = Field(..., min_length=1, max_length=80)
+
+
+@router.post("/{record_id}/compare", response_model=CompareResponse)
+def compare_with_model(record_id: str, payload: ComparePayload) -> CompareResponse:
+    """同图多模型对比：用另一个模型对原图复跑一次，不写入历史。"""
+    result = compare_record(record_id, payload.model)
+    return CompareResponse(**result)

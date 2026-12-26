@@ -1,6 +1,6 @@
 """检测结果汇总测试。"""
 
-from app.services.records import summarize
+from app.services.detection_service import summarize
 
 
 def test_summarize_empty():

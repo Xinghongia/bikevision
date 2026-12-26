@@ -23,6 +23,8 @@ CREATE TABLE IF NOT EXISTS detections (
     elapsed_ms INTEGER NOT NULL DEFAULT 0,
     frame_count INTEGER,
     boxes_json TEXT NOT NULL DEFAULT '[]',
+    corrected_boxes_json TEXT,
+    corrected_at TEXT,
     created_at TEXT NOT NULL
 );
 
@@ -37,12 +39,22 @@ CREATE TABLE IF NOT EXISTS video_jobs (
     total_frames INTEGER,
     processed_frames INTEGER NOT NULL DEFAULT 0,
     error TEXT,
+    crossings INTEGER,
+    unique_tracks INTEGER,
+    tracking INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
 );
 
 CREATE INDEX IF NOT EXISTS idx_jobs_status ON video_jobs(status);
 """
+
+
+def _ensure_column(conn: sqlite3.Connection, table: str, column: str, ddl: str) -> None:
+    """旧库平滑升级：缺列就 ALTER TABLE 补上。"""
+    columns = {row["name"] for row in conn.execute(f"PRAGMA table_info({table})").fetchall()}
+    if column not in columns:
+        conn.execute(f"ALTER TABLE {table} ADD COLUMN {ddl}")
 
 
 def connect() -> sqlite3.Connection:
@@ -66,6 +78,11 @@ def get_db() -> Iterator[sqlite3.Connection]:
 def init_db() -> None:
     with get_db() as conn:
         conn.executescript(SCHEMA)
+        _ensure_column(conn, "detections", "corrected_boxes_json", "corrected_boxes_json TEXT")
+        _ensure_column(conn, "detections", "corrected_at", "corrected_at TEXT")
+        _ensure_column(conn, "video_jobs", "crossings", "crossings INTEGER")
+        _ensure_column(conn, "video_jobs", "unique_tracks", "unique_tracks INTEGER")
+        _ensure_column(conn, "video_jobs", "tracking", "tracking INTEGER NOT NULL DEFAULT 0")
 
 
 def mark_stale_jobs_failed() -> None:

@@ -3,17 +3,80 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 from functools import lru_cache
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from ..core.config import ACTIVE_MODEL_FILE, WEIGHTS_DIR, settings
+from ..core.config import ACTIVE_MODEL_FILE, CONF_FILE, PROJECT_ROOT, WEIGHTS_DIR, settings
 from ..schemas import ActiveModelInfo, ModelInfo, ModelListResponse
 from ..services.detector import get_detector
 
 router = APIRouter(prefix="/api/models", tags=["models"])
+
+RUNS_DIR = PROJECT_ROOT / "ml" / "runs"
+
+EVAL_ROWS = [
+    ("eval_combined_test_metrics.json", "combined_yolo26n_best", "合并测试集（1,516 张）", "推荐模型"),
+    ("eval_combined_on_cyclist_metrics.json", "combined_yolo26n_best", "骑行者测试集（1,367 张）", "推荐模型"),
+    ("eval_combined_on_coco_metrics.json", "combined_yolo26n_best", "COCO 普通照片（149 张）", "推荐模型"),
+    ("eval_cyclist_yolo26n_test_metrics.json", "cyclist_yolo26n_best", "骑行者测试集（1,367 张）", "街景专精"),
+    ("eval_cyclist_yolo26n_on_coco_metrics.json", "cyclist_yolo26n_best", "COCO 普通照片（149 张）", "街景专精"),
+    ("eval_cyclist_quick_test_metrics.json", "cyclist_quick_best", "骑行者测试集（1,367 张）", "测试权重"),
+    ("eval_cyclist_quick_on_coco_metrics.json", "cyclist_quick_best", "COCO 普通照片（149 张）", "测试权重"),
+    ("eval_mini_val_metrics.json", "bicycle_mini_best", "小样本验证集", "测试权重"),
+]
+
+EVAL_ARTIFACTS = [
+    ("combined_yolo26n/confusion_matrix.png", "混合模型 · 混淆矩阵"),
+    ("combined_yolo26n/confusion_matrix_normalized.png", "混合模型 · 归一化混淆矩阵"),
+    ("combined_yolo26n/BoxPR_curve.png", "混合模型 · PR 曲线"),
+    ("combined_yolo26n/BoxF1_curve.png", "混合模型 · F1 曲线"),
+    ("combined_yolo26n/results.png", "混合模型 · 训练曲线"),
+    ("cyclist_yolo26n/confusion_matrix.png", "街景专精模型 · 混淆矩阵"),
+    ("cyclist_yolo26n/BoxPR_curve.png", "街景专精模型 · PR 曲线"),
+    ("cyclist_yolo26n/results.png", "街景专精模型 · 训练曲线"),
+]
+
+
+def _read_json(path: Path) -> dict | None:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+@router.get("/evaluation")
+def evaluation() -> dict:
+    """模型评估数据：各模型在不同测试集上的指标 + 官方基线对比 + 训练/评估图集。"""
+    rows = []
+    for filename, model, dataset, group in EVAL_ROWS:
+        data = _read_json(RUNS_DIR / filename)
+        if not data:
+            continue
+        rows.append(
+            {
+                "model": model,
+                "dataset": dataset,
+                "group": group,
+                "precision": round(float(data.get("metrics/precision(B)", 0)), 4),
+                "recall": round(float(data.get("metrics/recall(B)", 0)), 4),
+                "mAP50": round(float(data.get("metrics/mAP50(B)", 0)), 4),
+                "mAP50_95": round(float(data.get("metrics/mAP50-95(B)", 0)), 4),
+            }
+        )
+    artifacts = [
+        {"title": title, "url": f"/evaluation-assets/{rel}"}
+        for rel, title in EVAL_ARTIFACTS
+        if (RUNS_DIR / rel).is_file()
+    ]
+    return {
+        "rows": rows,
+        "compare": _read_json(RUNS_DIR / "compare.json"),
+        "artifacts": artifacts,
+    }
 
 
 @lru_cache(maxsize=1)
@@ -144,4 +207,8 @@ def activate_model(name: str) -> dict:
 def update_conf(payload: ConfUpdate) -> dict:
     detector = get_detector()
     value = detector.set_conf(payload.conf)
+    if payload.conf is None:
+        CONF_FILE.unlink(missing_ok=True)
+    else:
+        CONF_FILE.write_text(f"{value:.4f}", encoding="utf-8")
     return {"ok": True, "conf": value}

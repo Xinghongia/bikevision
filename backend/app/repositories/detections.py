@@ -97,16 +97,13 @@ def insert(
     }
 
 
-def search(
+def _where(
     *,
-    page: int,
-    page_size: int,
     media_type: str | None = None,
     keyword: str | None = None,
     model_name: str | None = None,
-    sort_by: str = "created_at",
-    order: str = "desc",
-) -> tuple[list[dict], int]:
+    ids: list[str] | None = None,
+) -> tuple[str, list[Any]]:
     clauses: list[str] = []
     params: list[Any] = []
     if media_type:
@@ -119,7 +116,25 @@ def search(
     if model_name:
         clauses.append("model_name = ?")
         params.append(model_name)
+    if ids:
+        placeholders = ",".join("?" for _ in ids)
+        clauses.append(f"id IN ({placeholders})")
+        params.extend(ids)
     where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+    return where, params
+
+
+def search(
+    *,
+    page: int,
+    page_size: int,
+    media_type: str | None = None,
+    keyword: str | None = None,
+    model_name: str | None = None,
+    sort_by: str = "created_at",
+    order: str = "desc",
+) -> tuple[list[dict], int]:
+    where, params = _where(media_type=media_type, keyword=keyword, model_name=model_name)
 
     column = SORTABLE.get(sort_by, "created_at")
     direction = "ASC" if order.lower() == "asc" else "DESC"
@@ -143,7 +158,90 @@ def get(record_id: str) -> dict | None:
         return None
     data = _to_record(row)
     data["detections"] = json.loads(row["boxes_json"])
+    data["corrected_boxes"] = (
+        json.loads(row["corrected_boxes_json"]) if row["corrected_boxes_json"] else None
+    )
+    data["corrected_at"] = row["corrected_at"]
     return data
+
+
+def set_corrections(record_id: str, boxes: list[dict] | None) -> dict | None:
+    """保存人工修正后的框；传 None 清除修正，恢复原始检测结果。"""
+    with get_db() as conn:
+        row = conn.execute("SELECT id FROM detections WHERE id = ?", (record_id,)).fetchone()
+        if row is None:
+            return None
+        if boxes is None:
+            conn.execute(
+                "UPDATE detections SET corrected_boxes_json = NULL, corrected_at = NULL WHERE id = ?",
+                (record_id,),
+            )
+        else:
+            conn.execute(
+                "UPDATE detections SET corrected_boxes_json = ?, corrected_at = ? WHERE id = ?",
+                (json.dumps(boxes[:500], ensure_ascii=False), now_iso(), record_id),
+            )
+    return get(record_id)
+
+
+def corrected_summary() -> list[dict]:
+    """已人工修正过的记录列表（用于数据集页）。"""
+    with get_db() as conn:
+        rows = conn.execute(
+            """
+            SELECT id, original_name, media_type, model_name, corrected_at, corrected_boxes_json
+            FROM detections
+            WHERE corrected_boxes_json IS NOT NULL
+            ORDER BY corrected_at DESC
+            """
+        ).fetchall()
+    return [
+        {
+            "id": row["id"],
+            "original_name": row["original_name"],
+            "media_type": row["media_type"],
+            "model_name": row["model_name"],
+            "corrected_at": row["corrected_at"],
+            "box_count": len(json.loads(row["corrected_boxes_json"] or "[]")),
+        }
+        for row in rows
+    ]
+
+
+def records_for_stats(
+    *,
+    start_iso: str | None = None,
+    end_iso: str | None = None,
+    media_type: str | None = None,
+) -> list[dict]:
+    """区间内记录的「生效框」（有修正用修正，否则用原始检测）与源文件路径。"""
+    where, params = _range_clause(start_iso, end_iso)
+    clauses: list[str] = []
+    if where:
+        clauses.append(where[len("WHERE "):])
+    if media_type:
+        clauses.append("media_type = ?")
+        params.append(media_type)
+    sql_where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+    with get_db() as conn:
+        rows = conn.execute(
+            "SELECT id, media_type, original_name, source_path, boxes_json, corrected_boxes_json "
+            f"FROM detections {sql_where}",
+            params,
+        ).fetchall()
+    result: list[dict] = []
+    for row in rows:
+        raw = row["corrected_boxes_json"] or row["boxes_json"]
+        result.append(
+            {
+                "id": row["id"],
+                "media_type": row["media_type"],
+                "original_name": row["original_name"],
+                "source_path": row["source_path"],
+                "boxes": json.loads(raw),
+            }
+        )
+    return result
 
 
 def get_paths(record_id: str) -> dict | None:
@@ -161,12 +259,34 @@ def delete(record_id: str) -> bool:
     return cursor.rowcount > 0
 
 
-def all_for_export() -> list[dict]:
+def export_rows(
+    *,
+    media_type: str | None = None,
+    keyword: str | None = None,
+    model_name: str | None = None,
+    ids: list[str] | None = None,
+    sort_by: str = "created_at",
+    order: str = "desc",
+) -> list[dict]:
+    where, params = _where(
+        media_type=media_type, keyword=keyword, model_name=model_name, ids=ids
+    )
+    column = SORTABLE.get(sort_by, "created_at")
+    direction = "ASC" if order.lower() == "asc" else "DESC"
     with get_db() as conn:
         rows = conn.execute(
-            "SELECT * FROM detections ORDER BY created_at DESC"
+            f"SELECT * FROM detections {where} ORDER BY {column} {direction}", params
         ).fetchall()
     return [_to_record(row) for row in rows]
+
+
+def date_bounds() -> tuple[str | None, str | None]:
+    """最早 / 最晚一条记录的日期（YYYY-MM-DD）；空库返回 (None, None)。"""
+    with get_db() as conn:
+        row = conn.execute(
+            "SELECT MIN(date(created_at)) AS first, MAX(date(created_at)) AS last FROM detections"
+        ).fetchone()
+    return row["first"], row["last"]
 
 
 def distinct_models() -> list[str]:
