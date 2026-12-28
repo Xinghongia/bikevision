@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>17 功能 · 视频异步与跟踪</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .shot { position: absolute; left: 96px; top: 286px; width: 800px; height: 450px; border: 2px solid var(--ink); }
+  .caption { position: absolute; left: 96px; top: 746px; width: 800px; font-size: 20px; line-height: 1.35; color: var(--muted-2); white-space: nowrap; }
+
+  .rh { position: absolute; left: 960px; top: 286px; padding-left: 24px; font-size: 30px; line-height: 36px; font-weight: 900; white-space: nowrap; }
+  .rh .sq { position: absolute; left: 0; top: 12px; width: 12px; height: 12px; background: var(--red); }
+  .steps { position: absolute; left: 960px; top: 336px; width: 864px; margin: 0; padding: 0; list-style: none; }
+  .steps li { font-size: 26px; line-height: 46px; font-weight: 500; white-space: nowrap; }
+  .steps li .no { font-family: 'JetBrains Mono', monospace; font-size: 21px; font-weight: 700; color: var(--red); margin-right: 14px; }
+  .steps li .mono { font-weight: 600; }
+
+  .track { position: absolute; left: 960px; top: 574px; width: 864px; border-top: 1px solid var(--ink); padding-top: 16px; }
+  .track .th { font-size: 30px; line-height: 36px; font-weight: 900; white-space: nowrap; }
+  .track .th .mono { font-weight: 700; }
+  .track ul { margin: 10px 0 0 0; padding: 0; list-style: none; }
+  .track li { font-size: 26px; line-height: 44px; font-weight: 500; white-space: nowrap; }
+  .track li::before { content: ""; display: inline-block; width: 12px; height: 12px; background: var(--ink); margin-right: 14px; vertical-align: 2px; }
+  .track .mono { font-weight: 600; }
+
+  .demo { position: absolute; left: 96px; top: 812px; width: 1728px; height: 132px; border: 2px solid var(--ink); padding: 16px 28px; display: flex; align-items: center; justify-content: space-between; }
+  .demo .dk { font-size: 24px; line-height: 30px; font-weight: 800; white-space: nowrap; }
+  .demo .dv { font-size: 54px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; }
+  .demo .dv .mono { font-weight: 700; }
+  .demo .dv .u { font-family: 'Noto Sans SC', sans-serif; font-size: 24px; font-weight: 700; letter-spacing: 0; margin-left: 8px; color: var(--soft-ink); }
+  .demo .sep { width: 1px; height: 70px; background: var(--hair); }
+</style>
+</head>
+<body>
+  <div class="hl"><span class="sq"></span>功能 / 视频异步与跟踪</div>
+  <div class="hr mono">BikeVision / 课程设计答辩</div>
+  <div class="toprule"></div>
+
+  <h2 class="title">视频后台跑：进度可查、能取消、能跟踪计数</h2>
+
+  <img class="shot" src="../assets/img/light/ui-video.png" alt="视频模式（浅色）：上传区、多目标跟踪勾选项、最近视频任务列表">
+  <div class="caption mono">视频模式 · 浅色：勾选「多目标跟踪 + 越线计数」，任务列表看状态</div>
+
+  <div class="rh"><span class="sq"></span>异步任务怎么跑</div>
+  <ol class="steps">
+    <li><span class="no">01 </span>上传后写一条 <span class="mono">video_jobs</span> 记录，立即返回任务 ID</li>
+    <li><span class="no">02 </span>线程池逐帧推理，进度持续回写数据库</li>
+    <li><span class="no">03 </span>前端轮询进度，可随时取消（不写历史）</li>
+    <li><span class="no">04 </span><span class="mono">ffmpeg</span> 统一转 H.264，浏览器直接能播</li>
+  </ol>
+
+  <div class="track">
+    <div class="th">多目标跟踪 · <span class="mono">IoUTracker</span>（纯 numpy，ONNX 后端也能用）</div>
+    <ul>
+      <li>贪心 IoU 匹配 + 中心距离兜底（<span class="mono">max_age 24</span> 帧 · 轨迹保留 28 点）</li>
+      <li>每辆车编号 <span class="mono">#ID</span>、画轨迹线、统计跨过计数线的次数</li>
+    </ul>
+  </div>
+
+  <div class="demo">
+    <div><div class="dk">演示视频 · cyclist_demo.mp4</div><div class="dv"><span class="mono">60 / 60</span><span class="u">帧完成</span></div></div>
+    <div class="sep"></div>
+    <div><div class="dk">轨迹碎片修复后</div><div class="dv"><span class="mono">21</span><span class="u">条轨迹（原 42 条）</span></div></div>
+    <div class="sep"></div>
+    <div><div class="dk">跨过计数线</div><div class="dv"><span class="mono">2</span><span class="u">次越线</span></div></div>
+  </div>
+
+  <div class="footnote mono">越线计数是启发式（框中心跨线），只作演示参考；精确计数需要 ByteTrack 等更强算法</div>
+</body>
+</html>

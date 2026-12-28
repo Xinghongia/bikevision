@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>21 总结 · 亮点与下一步</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .tag-l { position: absolute; left: 96px; top: 270px; padding-left: 26px; font-size: 32px; line-height: 38px; font-weight: 900; white-space: nowrap; }
+  .tag-l .sq { position: absolute; left: 0; top: 12px; width: 14px; height: 14px; background: var(--ink); }
+  .item { position: absolute; left: 96px; width: 1010px; }
+  .item .no { position: absolute; left: 0; top: 4px; font-family: 'JetBrains Mono', monospace; font-size: 46px; line-height: 50px; font-weight: 700; letter-spacing: -0.03em; color: var(--muted); }
+  .item .t { margin-left: 94px; font-size: 36px; line-height: 1.25; font-weight: 900; letter-spacing: -0.01em; white-space: nowrap; }
+  .item .d { margin: 4px 0 0 94px; font-size: 26px; line-height: 1.4; font-weight: 500; color: var(--soft-ink); white-space: nowrap; }
+  .item .d .mono { font-weight: 600; }
+
+  .vline { position: absolute; left: 1150px; top: 270px; width: 1px; height: 636px; background: var(--ink); }
+
+  .tag-r { position: absolute; left: 1198px; top: 270px; padding-left: 26px; font-size: 32px; line-height: 38px; font-weight: 900; white-space: nowrap; }
+  .tag-r .sq { position: absolute; left: 0; top: 12px; width: 14px; height: 14px; background: var(--red); }
+  .next { position: absolute; left: 1198px; width: 626px; }
+  .next .t { font-size: 32px; line-height: 1.25; font-weight: 900; white-space: nowrap; }
+  .next .t .no { color: var(--red); font-family: 'JetBrains Mono', monospace; margin-right: 12px; }
+  .next .d { margin-top: 4px; font-size: 24px; line-height: 1.45; font-weight: 500; color: var(--soft-ink); white-space: nowrap; }
+
+  .closing { position: absolute; left: 96px; top: 940px; width: 1728px; font-size: 40px; line-height: 1.3; font-weight: 900; letter-spacing: -0.015em; white-space: nowrap; }
+  .closing .red { font-weight: 900; }
+</style>
+</head>
+<body>
+  <div class="hl"><span class="sq"></span>总结 / 亮点与下一步</div>
+  <div class="hr mono">BikeVision / 课程设计答辩</div>
+  <div class="toprule"></div>
+
+  <h2 class="title">做成了四件事，下一步三件事</h2>
+
+  <div class="tag-l"><span class="sq"></span>亮点</div>
+
+  <div class="item" style="top:326px">
+    <div class="no">01</div>
+    <div class="t">完整闭环</div>
+    <div class="d">数据 → 训练 → 评估 → 权重 → 后端 → 前端 → 部署，全链路跑通</div>
+  </div>
+  <div class="item" style="top:444px">
+    <div class="no">02</div>
+    <div class="t">用实验解决领域偏移</div>
+    <div class="d">先单域专精，发现跨域只有 0.0266，再混合训练：<b>1 个点换 50 个点</b></div>
+  </div>
+  <div class="item" style="top:562px">
+    <div class="no">03</div>
+    <div class="t">双推理后端 + 异步视频</div>
+    <div class="d">同一个权重，本地 GPU 和 2 核 CPU 都能跑；视频任务进度可查、可取消</div>
+  </div>
+  <div class="item" style="top:680px">
+    <div class="no">04</div>
+    <div class="t">检测 → 纠错 → 数据集 → 回流训练</div>
+    <div class="d">人工修正框可以导出成 YOLO 数据集 zip；评估页把指标与图集摊开给人看</div>
+  </div>
+
+  <div class="vline"></div>
+  <div class="tag-r"><span class="sq"></span>下一步</div>
+
+  <div class="next" style="top:326px">
+    <div class="t"><span class="no">01</span>多训几轮</div>
+    <div class="d">混合模型第 30 轮仍在涨：可试 50–100 轮或 YOLO26s</div>
+  </div>
+  <div class="next" style="top:480px">
+    <div class="t"><span class="no">02</span>换更强的跟踪</div>
+    <div class="d">ByteTrack / BoT-SORT 替代轻量 IoU 跟踪</div>
+  </div>
+  <div class="next" style="top:634px">
+    <div class="t"><span class="no">03</span>补测试与账号体系</div>
+    <div class="d">接口级 / 前端测试；生产可换 PostgreSQL 与任务队列</div>
+  </div>
+
+  <div class="closing">从「能检测」，走到「<span class="red">能评估、能纠错、能回流训练</span>」。</div>
+</body>
+</html>

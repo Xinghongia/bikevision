@@ -1,4 +1,5 @@
 import dayjs from 'dayjs'
+import { Link } from 'react-router-dom'
 import type { CorrectionBox, DetectionBox, RecordItem } from '../../types'
 
 export type RecordDetailData = RecordItem & {
@@ -54,15 +55,10 @@ export default function RecordDetail({
           </div>
           {showOpenLink && (
             <div className="info-row">
-              <span className="info-key">独立页面</span>
-              <a
-                className="info-value"
-                href={`/history/${detail.id}`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                在新页面打开 ↗
-              </a>
+              <span className="info-key">完整详情</span>
+              <Link className="info-value" to={`/history/${detail.id}`}>
+                在当前页打开 →
+              </Link>
             </div>
           )}
         </div>

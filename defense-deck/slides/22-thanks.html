@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>22 谢谢</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .meta { position: absolute; left: 96px; top: 50px; display: flex; align-items: center; gap: 16px; }
+  .meta .sq { width: 16px; height: 16px; background: var(--ink); }
+  .meta .t { font-size: 34px; line-height: 44px; font-weight: 900; letter-spacing: 0.01em; }
+  .date { position: absolute; right: 96px; top: 58px; font-size: 24px; line-height: 32px; font-weight: 700; }
+  .top-rule { position: absolute; left: 96px; top: 108px; width: 1728px; height: 1px; background: var(--ink); }
+  .top-flow { position: absolute; right: 96px; top: 142px; font-size: 20px; line-height: 28px; font-weight: 500; color: var(--soft-ink); white-space: nowrap; }
+
+  .big { position: absolute; left: 96px; top: 190px; margin: 0; font-size: 320px; line-height: 0.95; font-weight: 900; letter-spacing: -0.04em; white-space: nowrap; }
+  .sub { position: absolute; left: 96px; top: 518px; margin: 0; font-size: 104px; line-height: 1.1; font-weight: 900; letter-spacing: -0.02em; white-space: nowrap; }
+  .line { position: absolute; left: 96px; top: 696px; font-size: 34px; line-height: 1.4; font-weight: 500; color: var(--soft-ink); white-space: nowrap; }
+  .line .mono { font-weight: 600; }
+
+  .photo { position: absolute; left: 1300px; top: 470px; width: 520px; height: 292px; border: 2px solid var(--ink); object-fit: cover; }
+  .caption { position: absolute; left: 1300px; top: 772px; font-size: 18px; line-height: 24px; color: var(--muted-2); white-space: nowrap; }
+
+  .rule { position: absolute; left: 96px; top: 884px; width: 1728px; height: 1px; background: var(--ink); }
+  .byline { position: absolute; left: 96px; top: 904px; font-size: 30px; line-height: 42px; font-weight: 500; white-space: nowrap; }
+  .byline .val { font-family: 'JetBrains Mono', monospace; font-size: 27px; font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="meta"><span class="sq"></span><span class="t">BikeVision · 课程设计答辩</span></div>
+  <div class="date mono">2026.12</div>
+  <div class="top-rule"></div>
+  <div class="top-flow mono">基于 YOLO 的自行车检测系统</div>
+
+  <div class="big">谢谢</div>
+  <div class="sub">请老师批评指正</div>
+  <div class="line">现场可以打开 <span class="mono">BikeVision</span> 演示：检测 · 纠错 · 统计 · 模型评估</div>
+
+  <img class="photo" src="../assets/img/coco-detect-7386.jpg" alt="COCO 7386：混合模型检出 bicycle 0.73">
+  <div class="caption mono">COCO 7386 · bicycle 0.73</div>
+
+  <div class="rule"></div>
+  <div class="byline">答辩人：<span class="val">XXX</span> · 学号：<span class="val">XXX</span> · 指导教师：<span class="val">XXX</span> · <span class="val">2026.12</span></div>
+</body>
+</html>

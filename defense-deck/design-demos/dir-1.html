@@ -1,0 +1,1043 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BikeVision · 课程设计答辩 · dir-1</title>
+<style>
+/* ------------------------------------------------------------------
+   dir-1 ·「检测框里的一切」
+   暗色终端仪表盘 + BikeVision 自身设计令牌 + 检测框角标母题
+   ------------------------------------------------------------------ */
+@font-face{
+  font-family:'Bricolage Grotesque';
+  src:url('../assets/fonts/bricolage-grotesque-latin-wght-normal.woff2') format('woff2');
+  font-weight:100 900;
+  font-style:normal;
+  font-display:swap;
+}
+@font-face{
+  font-family:'JetBrains Mono';
+  src:url('../assets/fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
+  font-weight:100 900;
+  font-style:normal;
+  font-display:swap;
+}
+
+:root{
+  /* BikeVision tokens.css · dark theme（原值照抄） */
+  --bg-base:#080b10;
+  --bg-canvas:#0b1017;
+  --bg-surface:#111823;
+  --bg-elevated:#16202d;
+  --bg-inset:#0d141d;
+
+  --border-subtle:rgba(148,175,210,.10);
+  --border-strong:rgba(148,175,210,.22);
+  --rule:rgba(148,175,210,.16);
+  --grid-line:rgba(148,175,210,.055);
+
+  --text-primary:#e8eef7;
+  --text-secondary:#93a3b8;
+  --text-tertiary:#5f7086;
+
+  --accent:#c3f53c;
+  --accent-ink:#0b1200;
+
+  --sans:'Noto Sans SC','Microsoft YaHei',sans-serif;
+  --display:'Bricolage Grotesque','Noto Sans SC','Microsoft YaHei',sans-serif;
+  --mono:'JetBrains Mono','Noto Sans SC','Microsoft YaHei',monospace;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{background:var(--bg-base);}
+body{
+  margin:0;
+  background:var(--bg-base);
+  color:var(--text-primary);
+  font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+main{display:block;margin:0;padding:0;}
+
+.slide{
+  position:relative;
+  width:1920px;
+  height:1080px;
+  margin:0;
+  overflow:hidden;
+  background:var(--bg-base);
+  isolation:isolate;
+}
+
+/* 隐约的仪表盘网格（细格 48px + 主格 240px，克制） */
+.grid-bg{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background-image:
+    linear-gradient(to right, rgba(148,175,210,.085) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148,175,210,.085) 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size:240px 240px,240px 240px,48px 48px,48px 48px;
+  background-position:0 0,0 0,0 0,0 0;
+}
+
+/* 四角短折线框 · CSS border 拼 */
+.brackets{position:absolute;inset:0;pointer-events:none;}
+.brackets .c{
+  position:absolute;
+  width:56px;
+  height:56px;
+  border:0 solid var(--accent);
+}
+.brackets .tl{top:0;left:0;border-top-width:2px;border-left-width:2px;}
+.brackets .tr{top:0;right:0;border-top-width:2px;border-right-width:2px;}
+.brackets .bl{bottom:0;left:0;border-bottom-width:2px;border-left-width:2px;}
+.brackets .br{bottom:0;right:0;border-bottom-width:2px;border-right-width:2px;}
+
+/* 模型输出式小标签 */
+.tag-solid{
+  position:absolute;
+  z-index:6;
+  display:inline-block;
+  white-space:nowrap;
+  background:var(--accent);
+  color:var(--accent-ink);
+  font-family:var(--mono);
+  font-weight:800;
+  line-height:1;
+  letter-spacing:.005em;
+}
+.chip{
+  position:absolute;
+  z-index:5;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  white-space:nowrap;
+  background:rgba(8,11,16,.86);
+  border:1px solid rgba(148,175,210,.26);
+  color:var(--text-primary);
+  font-family:var(--mono);
+  font-weight:500;
+  font-size:18px;
+  line-height:1;
+  letter-spacing:.035em;
+  padding:9px 12px 8px;
+}
+.chip .sq{display:inline-block;width:7px;height:7px;background:var(--accent);flex:0 0 auto;}
+
+/* ==================================================================
+   SLIDE 01 · 封面
+   ================================================================== */
+.cover__left{
+  position:absolute;
+  left:0;top:0;
+  width:800px;height:1080px;
+  background:var(--bg-base);
+  overflow:hidden;
+}
+.cover__left .grid-bg{opacity:1;}
+.cover__left::after{
+  /* 与照片交界处的一道极细分界 */
+  content:"";
+  position:absolute;
+  top:0;right:0;bottom:0;
+  width:1px;
+  background:rgba(148,175,210,.14);
+  z-index:2;
+}
+.cover__content{
+  position:absolute;
+  left:82px;
+  top:66px;
+  width:682px;
+  height:954px;
+  z-index:3;
+  display:flex;
+  flex-direction:column;
+}
+.cover__kicker{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  height:28px;
+  font-family:var(--mono);
+  font-size:19px;
+  font-weight:600;
+  letter-spacing:.17em;
+  color:#aab8cb;
+  line-height:1.4;
+  white-space:nowrap;
+}
+.cover__kicker .kmark{
+  width:9px;height:9px;
+  background:var(--accent);
+  flex:0 0 auto;
+}
+
+.cover__title{
+  margin-top:116px;
+  font-family:var(--display);
+  font-weight:900;
+  color:var(--text-primary);
+}
+.cover__title .line{display:block;white-space:nowrap;}
+.cover__title .line-1{
+  margin-left:-4px;
+  font-size:92px;
+  font-weight:800;
+  line-height:1.1;
+  letter-spacing:-.012em;
+  color:var(--text-primary);
+}
+.cover__title .line-2{
+  margin-top:2px;
+  margin-left:-27px;
+  font-size:224px;
+  font-weight:900;
+  line-height:1.02;
+  letter-spacing:-.005em;
+  color:var(--accent);
+}
+.cover__title .line-3{
+  margin-top:0;
+  margin-left:0;
+  font-size:148px;
+  font-weight:900;
+  line-height:1.1;
+  letter-spacing:.10em;
+  color:var(--text-primary);
+}
+
+.cover__sub{
+  display:flex;
+  align-items:center;
+  gap:18px;
+  margin-top:50px;
+  white-space:nowrap;
+}
+.cover__sub .sub-bar{
+  display:inline-block;
+  width:40px;height:2px;
+  background:var(--text-secondary);
+  flex:0 0 auto;
+}
+.cover__subtitle{
+  font-family:var(--sans);
+  font-size:54px;
+  font-weight:800;
+  line-height:1.15;
+  letter-spacing:.045em;
+  color:var(--text-primary);
+}
+.cover__sub .sub-en{
+  font-family:var(--mono);
+  font-size:18px;
+  font-weight:600;
+  letter-spacing:.18em;
+  color:var(--text-secondary);
+  margin-top:9px;
+}
+
+.cover__sig{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  margin-top:28px;
+  font-family:var(--sans);
+  font-size:26px;
+  font-weight:500;
+  line-height:1.32;
+  letter-spacing:.01em;
+  color:var(--text-secondary);
+}
+.cover__sig .sig-row{display:flex;align-items:baseline;white-space:nowrap;}
+.cover__sig strong{font-weight:700;color:var(--text-primary);}
+.cover__sig .date{font-family:var(--mono);font-weight:700;letter-spacing:.01em;}
+.cover__sig .dot{margin:0 11px;color:var(--text-secondary);}
+
+.cover__meta{
+  margin-top:auto;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-family:var(--mono);
+  font-size:18px;
+  font-weight:500;
+  letter-spacing:.04em;
+  line-height:1.2;
+  color:var(--text-secondary);
+  white-space:nowrap;
+}
+.cover__meta .meta-dot{
+  display:inline-block;
+  width:7px;height:7px;
+  background:var(--accent);
+  flex:0 0 auto;
+}
+
+.cover__photo{
+  position:absolute;
+  left:800px;top:0;
+  width:1120px;height:1080px;
+  overflow:hidden;
+  background:var(--bg-canvas);
+  z-index:1;
+}
+.cover__photo img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:46% 50%;
+}
+/* 缓慢掠过的细扫描线（纯装饰，不发光） */
+.scanline{
+  position:absolute;
+  left:0;right:0;
+  top:-4px;
+  height:2px;
+  z-index:2;
+  pointer-events:none;
+  background:linear-gradient(90deg,
+    rgba(195,245,60,0) 0%,
+    rgba(195,245,60,.50) 14%,
+    rgba(195,245,60,.52) 86%,
+    rgba(195,245,60,0) 100%);
+  animation:scan 11s linear infinite;
+  opacity:0;
+}
+@keyframes scan{
+  0%{top:-4px;opacity:0;}
+  6%{opacity:.9;}
+  94%{opacity:.9;}
+  100%{top:1084px;opacity:0;}
+}
+
+.cover__photo .brackets{inset:30px;z-index:4;}
+.cover__photo .brackets .c{width:64px;height:64px;}
+
+.tag-photo-main{
+  top:104px;
+  left:30px;
+  font-size:22px;
+  padding:11px 16px 10px;
+}
+.chip-bl{bottom:104px;left:30px;}
+
+/* ==================================================================
+   SLIDE 02 · 数据页
+   ================================================================== */
+.data__inner{position:absolute;inset:0;z-index:1;}
+.data__grid{opacity:1;}
+
+.data__kicker{
+  position:absolute;
+  left:84px;top:48px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  height:24px;
+  font-family:var(--mono);
+  font-size:18px;
+  font-weight:600;
+  letter-spacing:.16em;
+  line-height:1;
+  color:#aab8cb;
+  white-space:nowrap;
+}
+.data__kicker .kmark{width:9px;height:9px;background:var(--accent);flex:0 0 auto;}
+
+.data__title{
+  position:absolute;
+  left:84px;top:80px;
+  width:1752px;
+  font-family:var(--display);
+  font-size:84px;
+  font-weight:900;
+  line-height:1.14;
+  letter-spacing:-.014em;
+  white-space:nowrap;
+}
+.data__title .t-line{display:block;white-space:nowrap;}
+.data__title .l1{color:var(--text-primary);}
+.data__title .l2{color:var(--accent);}
+.data__title .tnum{
+  display:inline-block;
+  font-family:var(--mono);
+  font-weight:700;
+  font-size:.88em;
+  letter-spacing:-.035em;
+  vertical-align:baseline;
+}
+.data__title .tmetric{
+  display:inline-block;
+  font-family:var(--mono);
+  font-weight:700;
+  font-size:.86em;
+  letter-spacing:-.03em;
+  vertical-align:baseline;
+}
+
+.data__main{
+  position:absolute;
+  left:84px;top:299px;
+  width:1752px;
+  height:634px;
+}
+.data__left{
+  position:absolute;
+  left:0;top:0;
+  width:1188px;height:634px;
+}
+.data__divider{
+  position:absolute;
+  left:1214px;top:0;
+  width:1px;height:634px;
+  background:rgba(148,175,210,.14);
+}
+.data__right{
+  position:absolute;
+  left:1240px;top:0;
+  width:512px;height:634px;
+}
+
+/* ---------- 左侧：0.0266 → 0.5291 ---------- */
+.metric-top{
+  display:flex;
+  align-items:baseline;
+  gap:14px;
+  height:44px;
+  padding-bottom:12px;
+  border-bottom:1px solid var(--rule);
+  white-space:nowrap;
+}
+.metric-subject{
+  font-family:var(--sans);
+  font-size:28px;
+  font-weight:800;
+  line-height:1.1;
+  color:var(--text-primary);
+}
+.metric-note{
+  font-family:var(--mono);
+  font-size:18px;
+  font-weight:600;
+  letter-spacing:.08em;
+  color:var(--text-secondary);
+  line-height:1.1;
+}
+
+.before-row{
+  display:flex;
+  align-items:flex-end;
+  gap:36px;
+  margin-top:14px;
+}
+.num-before{
+  font-family:var(--mono);
+  font-size:132px;
+  font-weight:700;
+  line-height:1;
+  letter-spacing:-.02em;
+  color:var(--text-secondary);
+  white-space:nowrap;
+}
+.before-meta{padding-bottom:23px;}
+.meta-title{
+  font-family:var(--sans);
+  font-size:32px;
+  font-weight:800;
+  line-height:1.15;
+  letter-spacing:.01em;
+  color:var(--text-primary);
+  white-space:nowrap;
+}
+.meta-sub{
+  margin-top:6px;
+  font-family:var(--mono);
+  font-size:18px;
+  font-weight:500;
+  line-height:1.2;
+  letter-spacing:.055em;
+  color:var(--text-secondary);
+  white-space:nowrap;
+}
+
+.after-wrap{
+  display:flex;
+  align-items:flex-end;
+  gap:16px;
+  margin-top:28px;
+}
+.num-frame{
+  position:relative;
+  flex:0 0 auto;
+  padding:22px 20px 18px;
+}
+.num-frame .brackets .c{width:44px;height:44px;}
+.num-tag{
+  top:-19px;
+  left:42px;
+  font-size:20px;
+  padding:10px 14px 9px;
+}
+.roll-number{
+  display:flex;
+  align-items:flex-start;
+  font-family:var(--mono);
+  font-size:260px;
+  font-weight:800;
+  line-height:1;
+  letter-spacing:0;
+  color:var(--accent);
+  white-space:nowrap;
+  height:1em;
+}
+.roll-number .rn-prefix{
+  display:inline-block;
+  width:2ch;
+  height:1em;
+  line-height:1em;
+  overflow:hidden;
+  white-space:nowrap;
+}
+.reel{
+  display:inline-block;
+  width:1ch;
+  height:1em;
+  line-height:1em;
+  overflow:hidden;
+  flex:0 0 auto;
+}
+.reel-track{display:block;}
+.reel-track > span{
+  display:block;
+  width:1ch;
+  height:1em;
+  line-height:1em;
+  text-align:left;
+}
+/* 静态完整态 = 终值 5 2 9 1 */
+.t1{transform:translateY(-5em);}
+.t3{transform:translateY(-3em);}
+.t4{transform:translateY(-5em);}
+
+.after-meta{
+  display:flex;
+  flex-direction:column;
+  padding-bottom:70px;
+  min-width:170px;
+}
+.delta-gain{
+  font-family:var(--mono);
+  font-size:46px;
+  font-weight:800;
+  line-height:1.12;
+  letter-spacing:-.02em;
+  color:var(--accent);
+  margin-top:8px;
+  white-space:nowrap;
+}
+
+/* ---------- 横向色带：从 0.0266 长到 0.5291 ---------- */
+.band-block{
+  margin-top:24px;
+  width:1188px;
+}
+.band-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  height:19px;
+  font-family:var(--mono);
+  font-size:17px;
+  font-weight:500;
+  line-height:1.1;
+  letter-spacing:.05em;
+  color:var(--text-secondary);
+  white-space:nowrap;
+}
+.band-head .legend{display:inline-flex;align-items:center;gap:7px;}
+.band-head .sw{display:inline-block;width:11px;height:11px;flex:0 0 auto;}
+.band-head .sw-gray{background:rgba(147,163,184,.72);}
+.band-head .sw-lime{background:var(--accent);}
+.band-head .leg-arrow{color:var(--text-secondary);margin:0 4px;font-weight:500;}
+.band-track{
+  position:relative;
+  height:20px;
+  margin-top:8px;
+  background:var(--bg-surface);
+  border:1px solid rgba(148,175,210,.20);
+}
+.band-before{
+  position:absolute;
+  left:0;top:0;bottom:0;
+  width:2.66%;
+  background:rgba(147,163,184,.55);
+}
+.band-fill{
+  position:absolute;
+  left:2.66%;top:0;bottom:0;
+  width:50.25%;
+  background:var(--accent);
+  transform-origin:left center;
+  animation:band-grow 2s cubic-bezier(.16,.78,.24,1) both;
+}
+.band-fill::after{
+  content:"";
+  position:absolute;
+  right:0;top:-5px;bottom:-5px;
+  width:2px;
+  background:var(--text-primary);
+}
+@keyframes band-grow{
+  from{transform:scaleX(0);}
+  to{transform:scaleX(1);}
+}
+.band-ticks{
+  position:relative;
+  height:22px;
+  margin-top:7px;
+  font-family:var(--mono);
+  font-size:17px;
+  font-weight:500;
+  line-height:1.1;
+  color:var(--text-secondary);
+}
+.band-ticks span{
+  position:absolute;
+  top:5px;
+  transform:translateX(-50%);
+  white-space:nowrap;
+}
+.band-ticks span::before{
+  content:"";
+  position:absolute;
+  left:50%;top:-7px;
+  width:1px;height:5px;
+  background:rgba(148,175,210,.42);
+}
+.band-ticks .tk0{left:0;transform:none;}
+.band-ticks .tk0::before{left:0;}
+.band-ticks .tk25{left:25%;}
+.band-ticks .tk50{left:50%;}
+.band-ticks .tk75{left:75%;}
+.band-ticks .tk100{left:100%;transform:translateX(-100%);}
+.band-ticks .tk100::before{left:auto;right:0;}
+
+/* ---------- 右侧：代价（竖对比条） + 照片 ---------- */
+.cost{
+  height:226px;
+  padding-top:12px;
+  border-top:1px solid var(--rule);
+}
+.cost-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  height:22px;
+  white-space:nowrap;
+}
+.cost-kicker{
+  font-family:var(--mono);
+  font-size:18px;
+  font-weight:700;
+  letter-spacing:.12em;
+  line-height:1.1;
+  color:var(--text-primary);
+}
+.cost-kicker .slash{color:var(--text-secondary);font-weight:500;}
+.cost-zoom{
+  font-family:var(--mono);
+  font-size:16px;
+  font-weight:500;
+  letter-spacing:.05em;
+  line-height:1.1;
+  color:var(--text-secondary);
+}
+.cost-body{
+  display:flex;
+  align-items:flex-end;
+  gap:28px;
+  margin-top:16px;
+  height:154px;
+}
+.cost-chart{
+  display:flex;
+  align-items:flex-start;
+  gap:8px;
+  flex:0 0 auto;
+}
+.axis-y{
+  width:38px;
+  height:124px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  font-family:var(--mono);
+  font-size:16px;
+  font-weight:500;
+  line-height:1;
+  color:var(--text-secondary);
+  text-align:right;
+}
+.plot{
+  position:relative;
+  display:flex;
+  align-items:flex-end;
+  gap:24px;
+  width:104px;
+  height:124px;
+  border-bottom:1px solid rgba(148,175,210,.42);
+}
+.plot::before{
+  content:"";
+  position:absolute;
+  left:0;right:0;top:0;
+  border-top:1px dashed rgba(148,175,210,.24);
+}
+.plot .bar{
+  width:40px;
+  flex:0 0 auto;
+}
+.bar-before{height:100px;background:#c9d5e5;}
+.bar-after{height:70px;background:#66788f;}
+.x-labels{
+  display:flex;
+  gap:24px;
+  margin-top:8px;
+  font-family:var(--sans);
+  font-size:18px;
+  font-weight:600;
+  line-height:1.2;
+  color:var(--text-secondary);
+}
+.x-labels span{width:40px;text-align:center;flex:0 0 auto;}
+.x-labels span:last-child{color:var(--text-primary);}
+.cost-copy{padding-bottom:21px;}
+.cost-title{
+  font-family:var(--sans);
+  font-size:28px;
+  font-weight:800;
+  line-height:1.2;
+  letter-spacing:.01em;
+  color:var(--text-primary);
+  white-space:nowrap;
+}
+.cost-title .mono{
+  font-family:var(--mono);
+  font-size:18px;
+  font-weight:500;
+  letter-spacing:.02em;
+  color:var(--text-secondary);
+  margin-left:8px;
+}
+.cost-flow{
+  display:flex;
+  align-items:baseline;
+  gap:10px;
+  margin-top:9px;
+  font-family:var(--mono);
+  font-size:34px;
+  font-weight:700;
+  line-height:1.15;
+  letter-spacing:-.02em;
+  color:var(--text-primary);
+  white-space:nowrap;
+}
+.cost-flow i{font-style:normal;font-weight:500;color:var(--text-secondary);}
+.cost-delta{
+  margin-top:3px;
+  font-family:var(--mono);
+  font-size:58px;
+  font-weight:800;
+  line-height:1.05;
+  letter-spacing:-.02em;
+  color:var(--text-primary);
+  white-space:nowrap;
+}
+
+.photo-coco{
+  position:relative;
+  width:512px;
+  height:384px;
+  margin-top:20px;
+  overflow:hidden;
+  background:var(--bg-canvas);
+  flex:0 0 auto;
+}
+.photo-coco img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center center;
+}
+.photo-coco .brackets{inset:12px;z-index:4;}
+.photo-coco .brackets .c{width:34px;height:34px;}
+.tag-coco{
+  top:54px;
+  left:12px;
+  font-size:18px;
+  padding:8px 12px 7px;
+}
+.chip-coco{
+  right:12px;
+  bottom:54px;
+  font-family:var(--mono);
+  font-size:16px;
+  padding:7px 10px 6px;
+  letter-spacing:.02em;
+  color:var(--text-primary);
+}
+
+/* ---------- 底部：一句话结论 + 口径 ---------- */
+.data__foot{
+  position:absolute;
+  left:84px;right:84px;
+  bottom:36px;
+  height:74px;
+  padding-top:13px;
+  border-top:1px solid rgba(148,175,210,.20);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:40px;
+}
+.provenance{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  font-family:var(--sans);
+  font-size:24px;
+  font-weight:500;
+  line-height:1.4;
+  color:var(--text-secondary);
+  white-space:nowrap;
+}
+.prov-label,.take-label{
+  display:inline-block;
+  font-family:var(--mono);
+  font-size:17px;
+  font-weight:700;
+  line-height:1;
+  letter-spacing:.08em;
+  color:var(--text-primary);
+  background:var(--bg-surface);
+  border:1px solid rgba(148,175,210,.28);
+  padding:6px 9px 5px;
+  flex:0 0 auto;
+}
+.takeaway{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  font-family:var(--sans);
+  font-size:50px;
+  font-weight:900;
+  line-height:1.1;
+  letter-spacing:.005em;
+  color:var(--text-primary);
+  white-space:nowrap;
+  flex:0 0 auto;
+}
+.take-text{display:inline-block;white-space:nowrap;}
+.takeaway .num{
+  font-family:var(--mono);
+  font-weight:800;
+  font-size:.95em;
+  letter-spacing:-.02em;
+  color:var(--accent);
+  padding:0 3px;
+}
+
+/* ---------- 动效（仅“非减少动态”环境；无动画/无 JS 时即静态终值） ---------- */
+@media (prefers-reduced-motion: no-preference){
+  .t1{animation:roll-to-5 1.62s cubic-bezier(.20,.76,.22,1) .02s both;}
+  .t3{animation:roll-to-9 1.78s cubic-bezier(.20,.76,.22,1) .08s both;}
+  .t4{animation:roll-to-1 1.92s cubic-bezier(.20,.76,.22,1) .06s both;}
+  @keyframes roll-to-5{
+    from{transform:translateY(0);}
+    to{transform:translateY(-5em);}
+  }
+  @keyframes roll-to-9{
+    from{transform:translateY(0);}
+    to{transform:translateY(-3em);}
+  }
+  @keyframes roll-to-1{
+    from{transform:translateY(0);}
+    to{transform:translateY(-5em);}
+  }
+}
+@media (prefers-reduced-motion: reduce){
+  .scanline,.band-fill{animation:none;}
+  .scanline{display:none;}
+}
+</style>
+</head>
+<body>
+<main>
+
+<!-- ============================ 01 · 封面 ============================ -->
+<section class="slide cover" aria-label="封面：基于 YOLO 的自行车检测系统 BikeVision 课程设计答辩">
+  <div class="cover__left">
+    <div class="grid-bg" aria-hidden="true"></div>
+    <div class="cover__content">
+      <p class="cover__kicker"><span class="kmark" aria-hidden="true"></span>BIKEVISION · YOLO26 DETECTION</p>
+
+      <h1 class="cover__title">
+        <span class="line line-1">基于 YOLO 的</span>
+        <span class="line line-2">自行车</span>
+        <span class="line line-3">检测系统</span>
+      </h1>
+
+      <div class="cover__sub">
+        <span class="sub-bar" aria-hidden="true"></span>
+        <span class="cover__subtitle">课程设计答辩</span>
+        <span class="sub-en" aria-hidden="true">COURSE DEFENSE</span>
+      </div>
+
+      <div class="cover__sig">
+        <div class="sig-row"><span>答辩人：</span><strong>XXX</strong><span class="dot">·</span><span>学号：</span><strong>XXX</strong></div>
+        <div class="sig-row"><span>指导教师：</span><strong>XXX</strong><span class="dot">·</span><strong class="date">2026.12</strong></div>
+      </div>
+
+      <p class="cover__meta"><span class="meta-dot" aria-hidden="true"></span>cyclist_yolo26n_best · RTX 4060 · conf 0.25</p>
+    </div>
+  </div>
+
+  <div class="cover__photo">
+    <img src="../assets/img/street-detect.jpg" alt="行车记录仪街景，cyclist_yolo26n_best 模型检出 3 辆自行车，置信度 0.92、0.82、0.64" width="1120" height="1080">
+    <div class="scanline" aria-hidden="true"></div>
+    <div class="brackets" aria-hidden="true">
+      <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+    </div>
+    <span class="tag-solid tag-photo-main">bicycle 0.92</span>
+    <span class="chip chip-bl"><i class="sq" aria-hidden="true"></i>3 targets · 0.92 / 0.82 / 0.64</span>
+  </div>
+</section>
+
+<!-- ============================ 02 · 数据页 ============================ -->
+<section class="slide data" aria-label="数据页：混入 3,252 张普通照片，普通照片 mAP50 从 0.0266 涨到 0.5291">
+  <div class="grid-bg data__grid" aria-hidden="true"></div>
+  <div class="data__inner">
+
+    <p class="data__kicker"><span class="kmark" aria-hidden="true"></span>EXPERIMENT 02 · 混合训练</p>
+
+    <h2 class="data__title">
+      <span class="t-line l1">混入 <span class="tnum">3,252</span> 张普通照片，</span>
+      <span class="t-line l2">普通照片 <span class="tmetric">mAP50</span> 从 <span class="tnum">0.0266</span> 涨到 <span class="tnum">0.5291</span></span>
+    </h2>
+
+    <div class="data__main">
+      <div class="data__left">
+        <div class="metric-top">
+          <span class="metric-subject">普通照片</span>
+          <span class="metric-note">COCO test · mAP50</span>
+        </div>
+
+        <div class="before-row">
+          <div class="num-before">0.0266</div>
+          <div class="before-meta">
+            <div class="meta-title">单域模型</div>
+            <div class="meta-sub">COCO test mAP50</div>
+          </div>
+        </div>
+
+        <div class="after-wrap">
+          <div class="num-frame">
+            <div class="brackets" aria-hidden="true">
+              <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+            </div>
+            <span class="tag-solid num-tag">mAP50 0.5291</span>
+            <div class="roll-number" aria-label="0.5291">
+              <span class="rn-prefix" aria-hidden="true">0.</span>
+              <span class="reel" aria-hidden="true"><span class="reel-track t1"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></span></span>
+              <span class="reel reel-static" aria-hidden="true">2</span>
+              <span class="reel" aria-hidden="true"><span class="reel-track t3"><span>6</span><span>7</span><span>8</span><span>9</span></span></span>
+              <span class="reel" aria-hidden="true"><span class="reel-track t4"><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span></span></span>
+            </div>
+          </div>
+          <div class="after-meta">
+            <div class="meta-title">混合模型</div>
+            <div class="delta-gain">+0.503</div>
+            <div class="meta-sub">COCO test mAP50</div>
+          </div>
+        </div>
+
+        <div class="band-block">
+          <div class="band-head">
+            <span>mAP50 · 0–1 标尺</span>
+            <span class="legend"><i class="sw sw-gray" aria-hidden="true"></i>单域起点 0.0266<span class="leg-arrow" aria-hidden="true">→</span><i class="sw sw-lime" aria-hidden="true"></i>混合 0.5291</span>
+          </div>
+          <div class="band-track" role="img" aria-label="普通照片 COCO test mAP50 横向标尺：单域模型 0.0266，混合模型增长到 0.5291">
+            <div class="band-before" aria-hidden="true"></div>
+            <div class="band-fill" aria-hidden="true"></div>
+          </div>
+          <div class="band-ticks" aria-hidden="true">
+            <span class="tk0">0</span>
+            <span class="tk25">0.25</span>
+            <span class="tk50">0.50</span>
+            <span class="tk75">0.75</span>
+            <span class="tk100">1.00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="data__divider" aria-hidden="true"></div>
+
+      <div class="data__right">
+        <div class="cost">
+          <div class="cost-head">
+            <span class="cost-kicker">代价 <span class="slash">/</span> COST</span>
+            <span class="cost-zoom">纵轴放大 0.90–0.94</span>
+          </div>
+          <div class="cost-body">
+            <div class="cost-chart">
+              <div class="axis-y" aria-hidden="true"><span>0.94</span><span>0.90</span></div>
+              <div class="plot-col">
+                <div class="plot" role="img" aria-label="骑行者 test mAP50 竖对比条：单域模型 0.9323，混合模型 0.9225，纵轴局部放大 0.90 到 0.94">
+                  <div class="bar bar-before" aria-hidden="true"></div>
+                  <div class="bar bar-after" aria-hidden="true"></div>
+                </div>
+                <div class="x-labels" aria-hidden="true"><span>单域</span><span>混合</span></div>
+              </div>
+            </div>
+            <div class="cost-copy">
+              <div class="cost-title">骑行者<span class="mono">test mAP50</span></div>
+              <div class="cost-flow"><span>0.9323</span><i>→</i><span>0.9225</span></div>
+              <div class="cost-delta">−0.010</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="photo-coco">
+          <img src="../assets/img/coco-detect-5001.jpg" alt="COCO 普通照片，混合模型检出 bicycle，置信度 0.40" width="512" height="384">
+          <div class="brackets" aria-hidden="true">
+            <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+          </div>
+          <span class="tag-solid tag-coco">bicycle 0.40</span>
+          <span class="chip chip-coco">coco-detect-5001.jpg</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="data__foot">
+      <p class="provenance">
+        <span class="prov-label">口径</span>
+        <span>COCO test 149 张 / 314 框；混合数据 = 13,674 张骑行者 + 3,252 张 COCO 普通自行车</span>
+      </p>
+      <p class="takeaway"><span class="take-label">结论</span><span class="take-text">用 <span class="num">1</span> 个点换 <span class="num">50</span> 个点</span></p>
+    </div>
+
+  </div>
+</section>
+
+</main>
+</body>
+</html>

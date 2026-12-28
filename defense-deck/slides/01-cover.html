@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>01 封面 · BikeVision</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  /* ── 封面：左 2/3 黑巨字 + 右下街景证据 + 底部红色量具 ── */
+  .cover-meta { position: absolute; left: 96px; top: 50px; display: flex; align-items: center; gap: 16px; }
+  .cover-meta .sq { width: 16px; height: 16px; background: var(--ink); }
+  .cover-sub { font-size: 34px; line-height: 44px; font-weight: 900; letter-spacing: 0.01em; }
+  .cover-date { position: absolute; right: 96px; top: 58px; font-size: 24px; line-height: 32px; font-weight: 700; }
+  .cover-top-rule { position: absolute; left: 96px; top: 108px; width: 1728px; height: 1px; background: var(--ink); }
+  .cover-flow { position: absolute; right: 96px; top: 142px; font-size: 20px; line-height: 28px; font-weight: 500; color: var(--soft-ink); white-space: nowrap; }
+
+  .cover-title { position: absolute; left: 96px; top: 160px; margin: 0; width: 1260px; font-weight: 900; font-size: 164px; line-height: 1.04; letter-spacing: -0.02em; color: var(--ink); }
+  .ct-line { display: block; white-space: nowrap; }
+  .cover-brand { position: absolute; left: 88px; top: 514px; margin: 0; font-family: 'Bricolage Grotesque', 'Noto Sans SC', sans-serif; font-weight: 800; font-size: 212px; line-height: 0.94; letter-spacing: -0.045em; color: var(--ink); white-space: nowrap; }
+
+  .cover-photo { position: absolute; left: 1400px; top: 560px; margin: 0; width: 424px; }
+  .cover-photo img { display: block; width: 424px; height: 214px; border: 2px solid var(--ink); }
+  .cover-photo figcaption { margin-top: 8px; font-size: 18px; line-height: 23px; font-weight: 500; color: var(--muted-2); white-space: nowrap; }
+
+  .g-track { position: absolute; height: 26px; background: transparent; }
+  .g-fill { position: absolute; left: 0; top: 0; height: 26px; background: var(--red); }
+  .g-tick-mark { position: absolute; width: 2px; background: var(--ink); z-index: 3; }
+  .g-label { position: absolute; font-size: 20px; line-height: 24px; font-weight: 700; white-space: nowrap; }
+  .g-label-a { color: var(--muted); font-weight: 500; }
+  .g-label-b { color: var(--ink); font-weight: 700; }
+  .g-ticks { position: absolute; height: 40px; }
+  .g-tick { position: absolute; top: 0; width: 1px; height: 8px; background: var(--ink); }
+  .g-tick-label { position: absolute; top: 11px; font-size: 16px; line-height: 20px; font-weight: 500; color: var(--muted-2); white-space: nowrap; }
+
+  .cover-gauge { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+  .cover-gauge .g-label-a { left: 96px; top: 832px; }
+  .cover-gauge .g-label-b { left: 1022px; top: 832px; }
+  .cover-track { left: 96px; top: 864px; width: 1728px; }
+  .cover-fill { width: 914.28px; }
+  .cover-tiny { left: 45.97px; top: -7px; height: 40px; }
+  .cover-ticks { left: 96px; top: 890px; width: 1728px; }
+  .cover-ticks .g-tick-label { font-size: 16px; }
+
+  .cover-rule { position: absolute; left: 96px; top: 956px; width: 1728px; height: 1px; background: var(--ink); }
+  .cover-byline { position: absolute; left: 96px; top: 972px; font-size: 30px; line-height: 42px; font-weight: 500; letter-spacing: 0.005em; color: var(--ink); white-space: nowrap; }
+  .cover-byline .val { font-size: 27px; font-weight: 600; letter-spacing: 0.01em; }
+  .cover-byline .sep { display: inline-block; margin: 0 2px; font-weight: 700; }
+</style>
+</head>
+<body>
+  <div class="cover-meta">
+    <span class="sq"></span>
+    <span class="cover-sub">课程设计答辩</span>
+  </div>
+  <div class="cover-date mono">2026.12</div>
+  <div class="cover-top-rule"></div>
+  <div class="cover-flow mono">COCO 预训练 → 骑行者微调 → 混合训练 → ONNX 部署</div>
+
+  <h1 class="cover-title">基于 <span class="lat">YOLO</span> 的<br>自行车检测系统</h1>
+  <div class="cover-brand lat">BikeVision</div>
+
+  <figure class="cover-photo">
+    <img src="../assets/img/street-detect.jpg" width="420" height="210" alt="街景检测结果：3 辆自行车被框出，置信度 0.92、0.82、0.64">
+    <figcaption class="mono">街景实测 / bicycle 0.92 / 0.82 / 0.64</figcaption>
+  </figure>
+
+  <div class="cover-gauge">
+    <div class="g-label g-label-a mono">单域 0.0266</div>
+    <div class="g-label g-label-b mono">混合模型 mAP50 0.5291</div>
+    <div class="g-track cover-track">
+      <div class="g-fill cover-fill"></div>
+      <div class="g-tick-mark cover-tiny"></div>
+    </div>
+    <div class="g-ticks cover-ticks">
+      <div class="g-tick" style="left:0px"></div>
+      <div class="g-tick-label mono" style="left:0px">0</div>
+      <div class="g-tick" style="left:432px"></div>
+      <div class="g-tick-label mono" style="left:413px">0.25</div>
+      <div class="g-tick" style="left:864px"></div>
+      <div class="g-tick-label mono" style="left:845px">0.50</div>
+      <div class="g-tick" style="left:1296px"></div>
+      <div class="g-tick-label mono" style="left:1277px">0.75</div>
+      <div class="g-tick" style="left:1727px"></div>
+      <div class="g-tick-label mono" style="left:1689px">1.00</div>
+    </div>
+  </div>
+
+  <div class="cover-rule"></div>
+  <div class="cover-byline">答辩人：<span class="mono val">XXX</span><span class="sep"> · </span>学号：<span class="mono val">XXX</span><span class="sep"> · </span>指导教师：<span class="mono val">XXX</span><span class="sep"> · </span><span class="mono val">2026.12</span></div>
+</body>
+</html>

@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>BikeVision · dir-2 数字大字报</title>
+<style>
+  @font-face {
+    font-family: 'Bricolage Grotesque';
+    src: url('../assets/fonts/bricolage-grotesque-latin-wght-normal.woff2') format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: block;
+  }
+  @font-face {
+    font-family: 'JetBrains Mono';
+    src: url('../assets/fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: block;
+  }
+
+  :root {
+    --paper: #F7F5EF;
+    --ink: #121212;
+    --red: #E1251B;
+    --gray: #D6D2C6;
+    --muted: #6F6B60;
+    --muted-2: #4E4A42;
+    --soft-ink: #3F3C35;
+    --hair-soft: #C9C4B7;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--paper);
+  }
+
+  .slide {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+  }
+  .slide * { box-sizing: border-box; }
+
+  .mono {
+    font-family: 'JetBrains Mono', 'Noto Sans SC', monospace;
+    font-variant-ligatures: none;
+  }
+  .lat {
+    font-family: 'Bricolage Grotesque', 'Noto Sans SC', sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+  }
+
+  /* ───────────────────────── 量具：红色刻度条（两页共用） ───────────────────────── */
+  .g-track {
+    position: absolute;
+    height: 26px;
+    background: transparent;
+  }
+  .g-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 26px;
+    background: var(--red);
+    transform-origin: left center;
+  }
+  .g-tick-mark {
+    position: absolute;
+    width: 2px;
+    background: var(--ink);
+    z-index: 3;
+  }
+  .g-label {
+    position: absolute;
+    font-size: 20px;
+    line-height: 24px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .g-label-a { color: var(--muted); font-weight: 500; }
+  .g-label-b { color: var(--ink); font-weight: 700; }
+  .g-ticks {
+    position: absolute;
+    height: 40px;
+  }
+  .g-tick {
+    position: absolute;
+    top: 0;
+    width: 1px;
+    height: 8px;
+    background: var(--ink);
+  }
+  .g-tick-label {
+    position: absolute;
+    top: 11px;
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 500;
+    color: var(--muted-2);
+    white-space: nowrap;
+  }
+
+  /* ───────────────────────── 封面 ───────────────────────── */
+  .cover-meta {
+    position: absolute;
+    left: 96px;
+    top: 50px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .cover-meta .sq {
+    width: 16px;
+    height: 16px;
+    background: var(--ink);
+  }
+  .cover-sub {
+    font-size: 34px;
+    line-height: 44px;
+    font-weight: 900;
+    letter-spacing: 0.01em;
+  }
+  .cover-date {
+    position: absolute;
+    right: 96px;
+    top: 58px;
+    font-size: 24px;
+    line-height: 32px;
+    font-weight: 700;
+  }
+  .cover-top-rule {
+    position: absolute;
+    left: 96px;
+    top: 108px;
+    width: 1728px;
+    height: 1px;
+    background: var(--ink);
+  }
+  .cover-flow {
+    position: absolute;
+    right: 96px;
+    top: 142px;
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 500;
+    color: var(--soft-ink);
+    white-space: nowrap;
+  }
+
+  .cover-title {
+    position: absolute;
+    left: 96px;
+    top: 160px;
+    margin: 0;
+    width: 1160px;
+    font-weight: 900;
+    font-size: 164px;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .ct-line {
+    display: block;
+    white-space: nowrap;
+  }
+  .ct-3 {
+    font-family: 'Bricolage Grotesque', 'Noto Sans SC', sans-serif;
+    font-weight: 800;
+    font-size: 212px;
+    line-height: 0.94;
+    letter-spacing: -0.045em;
+    margin-top: 14px;
+    margin-left: -8px;
+  }
+
+  .cover-photo {
+    position: absolute;
+    left: 1400px;
+    top: 560px;
+    margin: 0;
+    width: 424px;
+  }
+  .cover-photo img {
+    display: block;
+    width: 424px;
+    height: 214px;
+    border: 2px solid var(--ink);
+  }
+  .cover-photo figcaption {
+    margin-top: 8px;
+    font-size: 18px;
+    line-height: 23px;
+    font-weight: 500;
+    color: var(--muted-2);
+    white-space: nowrap;
+  }
+
+  .cover-gauge { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+  .cover-gauge .g-label-a { left: 96px; top: 832px; }
+  .cover-gauge .g-label-b { left: 1022px; top: 832px; }
+  .cover-track { left: 96px; top: 864px; width: 1728px; }
+  .cover-fill { width: 914.28px; }
+  .cover-tiny { left: 45.97px; top: -7px; height: 40px; }
+  .cover-ticks { left: 96px; top: 890px; width: 1728px; }
+  .cover-ticks .g-tick-label { font-size: 16px; }
+
+  .cover-rule {
+    position: absolute;
+    left: 96px;
+    top: 956px;
+    width: 1728px;
+    height: 1px;
+    background: var(--ink);
+  }
+  .cover-byline {
+    position: absolute;
+    left: 96px;
+    top: 972px;
+    font-size: 30px;
+    line-height: 42px;
+    font-weight: 500;
+    letter-spacing: 0.005em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .cover-byline .val {
+    font-size: 27px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  .cover-byline .sep {
+    display: inline-block;
+    margin: 0 2px;
+    font-weight: 700;
+  }
+
+  /* ───────────────────────── 数据页 ───────────────────────── */
+  .data-head-left {
+    position: absolute;
+    left: 96px;
+    top: 38px;
+    font-size: 24px;
+    line-height: 30px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+  }
+  .data-head-right {
+    position: absolute;
+    right: 96px;
+    top: 42px;
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 500;
+    color: var(--soft-ink);
+    white-space: nowrap;
+  }
+  .data-top-rule {
+    position: absolute;
+    left: 96px;
+    top: 80px;
+    width: 1728px;
+    height: 1px;
+    background: var(--ink);
+  }
+  .data-title {
+    position: absolute;
+    left: 96px;
+    top: 100px;
+    margin: 0;
+    width: 1728px;
+    font-size: 84px;
+    line-height: 1.12;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .d-line { display: block; white-space: nowrap; }
+  .data-title .mono {
+    font-size: 0.92em;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+  }
+  .data-rule-2 {
+    position: absolute;
+    left: 96px;
+    top: 310px;
+    width: 1728px;
+    height: 1px;
+    background: var(--ink);
+  }
+
+  .data-photo {
+    position: absolute;
+    left: 1180px;
+    top: 310px;
+    width: 644px;
+    height: 484px;
+    margin: 0;
+  }
+  .data-photo img {
+    display: block;
+    width: 644px;
+    height: 484px;
+    border: 2px solid var(--ink);
+  }
+  .data-photo-cap {
+    position: absolute;
+    left: 1180px;
+    top: 800px;
+    width: 644px;
+    font-size: 18px;
+    line-height: 23px;
+    font-weight: 500;
+    color: var(--muted-2);
+    white-space: nowrap;
+  }
+  .photo-leader {
+    position: absolute;
+    left: 1180px;
+    top: 535px;
+    width: 514px;
+    height: 2px;
+    background: var(--red);
+    z-index: 4;
+  }
+  .photo-leader-tick {
+    position: absolute;
+    left: 1179px;
+    top: 527px;
+    width: 2px;
+    height: 18px;
+    background: var(--red);
+    z-index: 5;
+  }
+
+  .d-meta {
+    position: absolute;
+    left: 96px;
+    top: 322px;
+    width: 1020px;
+    height: 30px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .d-meta .metric {
+    font-size: 24px;
+    line-height: 30px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .d-meta .same {
+    font-size: 24px;
+    line-height: 30px;
+    font-weight: 500;
+    color: var(--soft-ink);
+    white-space: nowrap;
+  }
+
+  .before {
+    position: absolute;
+    left: 96px;
+    top: 360px;
+    height: 92px;
+    display: flex;
+    align-items: flex-end;
+    gap: 30px;
+  }
+  .before-num {
+    font-size: 96px;
+    line-height: 0.92;
+    font-weight: 400;
+    letter-spacing: -0.035em;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .before-note {
+    padding-bottom: 5px;
+    font-size: 24px;
+    line-height: 1.35;
+    font-weight: 500;
+    color: var(--soft-ink);
+    white-space: nowrap;
+  }
+  .before-note strong {
+    display: block;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .big-red {
+    position: absolute;
+    left: 96px;
+    top: 460px;
+    margin: 0;
+    font-size: 300px;
+    line-height: 0.82;
+    font-weight: 800;
+    letter-spacing: -0.055em;
+    color: var(--red);
+    white-space: nowrap;
+  }
+
+  .data-gauge { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+  .data-gauge .g-label { font-size: 18px; line-height: 22px; top: 712px; }
+  .data-gauge .g-label-a { left: 96px; }
+  .data-gauge .g-label-b { left: 647.68px; }
+  .data-gauge .g-delta {
+    left: 812px;
+    top: 709px;
+    font-size: 24px;
+    line-height: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .data-track { left: 96px; top: 736px; width: 1020px; height: 22px; }
+  .data-fill { width: 539.68px; height: 22px; }
+  .data-tiny { left: 27.13px; top: -6px; height: 34px; }
+  .data-ticks { left: 96px; top: 758px; width: 1020px; }
+
+  .data-rule-3 {
+    position: absolute;
+    left: 96px;
+    top: 838px;
+    width: 1728px;
+    height: 1px;
+    background: var(--ink);
+  }
+  .oneline {
+    position: absolute;
+    left: 96px;
+    top: 848px;
+    font-size: 50px;
+    line-height: 1.08;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .cost-line {
+    position: absolute;
+    right: 96px;
+    top: 864px;
+    font-size: 26px;
+    line-height: 31px;
+    font-weight: 700;
+    white-space: nowrap;
+    text-align: right;
+  }
+  .cost-line .mono {
+    font-size: 0.94em;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .bars {
+    position: absolute;
+    left: 96px;
+    top: 912px;
+    width: 1728px;
+  }
+  .bar-row {
+    position: relative;
+    height: 32px;
+    border-bottom: 1px solid var(--hair-soft);
+  }
+  .bar-label {
+    position: absolute;
+    left: 0;
+    top: 0;
+    line-height: 31px;
+    font-size: 24px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .bar-track {
+    position: absolute;
+    left: 324px;
+    top: 10px;
+    width: 760px;
+    height: 12px;
+    background: var(--gray);
+  }
+  .bar-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 12px;
+    background: var(--ink);
+  }
+  .bar-before-tick {
+    position: absolute;
+    top: -4px;
+    width: 2px;
+    height: 20px;
+    background: var(--ink);
+    z-index: 2;
+  }
+  .bar-value {
+    position: absolute;
+    right: 0;
+    top: 0;
+    line-height: 31px;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .bar-value .minus {
+    margin-left: 4px;
+  }
+
+  .footnote {
+    position: absolute;
+    left: 96px;
+    top: 1022px;
+    width: 1728px;
+    font-size: 20px;
+    line-height: 26px;
+    font-weight: 400;
+    color: var(--muted-2);
+    white-space: nowrap;
+  }
+
+  /* ───────────────────────── 动效：红条 0 → 0.5291，0.8s ease-out，进页触发 ───────────────────────── */
+  .js .g-fill {
+    transform: scaleX(0);
+  }
+  .js .slide.in-view .g-fill {
+    animation: gauge-grow 0.8s ease-out 0.12s both;
+  }
+  @keyframes gauge-grow {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .js .g-fill { transform: none; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════ 第 1 页 · 封面 ═══════════════════════ -->
+<section class="slide cover" id="slide-cover">
+  <div class="cover-meta">
+    <span class="sq"></span>
+    <span class="cover-sub">课程设计答辩</span>
+  </div>
+  <div class="cover-date mono">2026.12</div>
+  <div class="cover-top-rule"></div>
+  <div class="cover-flow mono">COCO 预训练 → 骑行者微调 → 混合训练 → ONNX 部署</div>
+
+  <h1 class="cover-title">
+    <span class="ct-line">基于 <span class="lat">YOLO</span> 的</span>
+    <span class="ct-line">自行车检测系统</span>
+    <span class="ct-line ct-3">BikeVision</span>
+  </h1>
+
+  <figure class="cover-photo">
+    <img src="../assets/img/street-detect.jpg" width="420" height="210" alt="街景检测结果：3 辆自行车被框出，置信度 0.92、0.82、0.64">
+    <figcaption class="mono">街景实测 / bicycle 0.92 / 0.82 / 0.64</figcaption>
+  </figure>
+
+  <div class="cover-gauge">
+    <div class="g-label g-label-a mono">单域 0.0266</div>
+    <div class="g-label g-label-b mono">混合模型 mAP50 0.5291</div>
+    <div class="g-track cover-track">
+      <div class="g-fill cover-fill"></div>
+      <div class="g-tick-mark cover-tiny"></div>
+    </div>
+    <div class="g-ticks cover-ticks">
+      <div class="g-tick" style="left:0px"></div>
+      <div class="g-tick-label mono" style="left:0px">0</div>
+      <div class="g-tick" style="left:432px"></div>
+      <div class="g-tick-label mono" style="left:413px">0.25</div>
+      <div class="g-tick" style="left:864px"></div>
+      <div class="g-tick-label mono" style="left:845px">0.50</div>
+      <div class="g-tick" style="left:1296px"></div>
+      <div class="g-tick-label mono" style="left:1277px">0.75</div>
+      <div class="g-tick" style="left:1727px"></div>
+      <div class="g-tick-label mono" style="left:1689px">1.00</div>
+    </div>
+  </div>
+
+  <div class="cover-rule"></div>
+  <div class="cover-byline">答辩人：<span class="mono val">XXX</span><span class="sep"> · </span>学号：<span class="mono val">XXX</span><span class="sep"> · </span>指导教师：<span class="mono val">XXX</span><span class="sep"> · </span><span class="mono val">2026.12</span></div>
+</section>
+
+<!-- ═══════════════════════ 第 2 页 · 数据页 ═══════════════════════ -->
+<section class="slide data" id="slide-data">
+  <div class="data-head-left">实验二 / 混合训练</div>
+  <div class="data-head-right mono">BikeVision / 课程设计答辩</div>
+  <div class="data-top-rule"></div>
+
+  <h2 class="data-title">
+    <span class="d-line">混入 <span class="mono">3,252</span> 张普通照片，</span>
+    <span class="d-line">普通照片 <span class="mono">mAP50</span> 从 <span class="mono">0.0266</span> 涨到 <span class="mono">0.5291</span></span>
+  </h2>
+  <div class="data-rule-2"></div>
+
+  <figure class="data-photo">
+    <img src="../assets/img/coco-detect-5001.jpg" width="640" height="480" alt="COCO 普通照片 5001：混合模型在人群中检出 bicycle 0.40">
+  </figure>
+  <div class="photo-leader"></div>
+  <div class="photo-leader-tick"></div>
+  <div class="data-photo-cap mono">证据照片 / COCO 5001，混合模型检出 bicycle 0.40</div>
+
+  <div class="d-meta">
+    <span class="metric mono">COCO test mAP50</span>
+    <span class="same">同一批 149 张普通照片</span>
+  </div>
+
+  <div class="before">
+    <span class="before-num mono">0.0266</span>
+    <span class="before-note"><strong>单域模型</strong>同一批照片几乎检不出</span>
+  </div>
+
+  <div class="big-red mono">0.5291</div>
+
+  <div class="data-gauge">
+    <div class="g-label g-label-a mono">单域 0.0266</div>
+    <div class="g-label g-label-b mono">混合模型 0.5291</div>
+    <div class="g-label g-delta mono">+0.503</div>
+    <div class="g-track data-track">
+      <div class="g-fill data-fill"></div>
+      <div class="g-tick-mark data-tiny"></div>
+    </div>
+    <div class="g-ticks data-ticks">
+      <div class="g-tick" style="left:0px"></div>
+      <div class="g-tick-label mono" style="left:0px">0</div>
+      <div class="g-tick" style="left:255px"></div>
+      <div class="g-tick-label mono" style="left:236px">0.25</div>
+      <div class="g-tick" style="left:510px"></div>
+      <div class="g-tick-label mono" style="left:491px">0.50</div>
+      <div class="g-tick" style="left:765px"></div>
+      <div class="g-tick-label mono" style="left:746px">0.75</div>
+      <div class="g-tick" style="left:1019px"></div>
+      <div class="g-tick-label mono" style="left:981px">1.00</div>
+    </div>
+  </div>
+
+  <div class="data-rule-3"></div>
+  <div class="oneline">用 1 个点换 50 个点</div>
+  <div class="cost-line">骑行者 test mAP50 <span class="mono">0.9323 → 0.9225</span>（<span class="mono">−0.010</span>）</div>
+
+  <div class="bars">
+    <div class="bar-row">
+      <span class="bar-label">单域-COCO</span>
+      <div class="bar-track"><div class="bar-fill" style="width:20.22px"></div></div>
+      <span class="bar-value mono">0.0266</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-label">混合-COCO</span>
+      <div class="bar-track"><div class="bar-fill" style="width:402.12px"></div></div>
+      <span class="bar-value mono">0.5291</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-label">骑行者</span>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:701.10px"></div>
+        <div class="bar-before-tick" style="left:708.55px"></div>
+      </div>
+      <span class="bar-value mono">0.9323 → 0.9225 <span class="minus">−0.010</span></span>
+    </div>
+  </div>
+
+  <div class="footnote mono">口径：COCO test 149 张 / 314 框；混合数据 = 13,674 张骑行者 + 3,252 张 COCO 普通自行车</div>
+</section>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    if (!('IntersectionObserver' in window)) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    root.classList.add('js');
+    var slides = document.querySelectorAll('.slide');
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) entry.target.classList.add('in-view');
+      });
+    }, { threshold: 0.35 });
+    slides.forEach(function (s) { io.observe(s); });
+  })();
+</script>
+</body>
+</html>

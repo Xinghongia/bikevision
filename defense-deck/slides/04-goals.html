@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>04 背景 · 两个目标</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .big-title { position: absolute; left: 96px; top: 110px; margin: 0; font-size: 118px; line-height: 1.1; font-weight: 900; letter-spacing: -0.025em; white-space: nowrap; }
+  .block-tag { position: absolute; padding-left: 30px; font-size: 32px; line-height: 40px; font-weight: 900; letter-spacing: 0.01em; white-space: nowrap; }
+  .block-tag .sq { position: absolute; left: 0; top: 12px; width: 16px; height: 16px; }
+  .para { position: absolute; margin: 0; font-size: 40px; line-height: 1.42; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
+  .chips { position: absolute; left: 96px; top: 512px; display: flex; gap: 14px; }
+  .chip { font-size: 26px; line-height: 32px; font-weight: 600; padding: 8px 18px; border: 2px solid var(--ink); white-space: nowrap; }
+  .vline { position: absolute; left: 940px; top: 300px; width: 1px; height: 574px; background: var(--ink); }
+  .grid { position: absolute; left: 996px; top: 520px; width: 830px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; }
+  .grid .it { font-size: 30px; line-height: 58px; font-weight: 600; white-space: nowrap; }
+  .grid .it .no { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 600; color: var(--muted-2); margin-right: 14px; }
+  .def-rule { position: absolute; left: 96px; top: 900px; width: 1728px; height: 1px; background: var(--ink); }
+  .def { position: absolute; left: 96px; top: 920px; padding-left: 30px; font-size: 36px; line-height: 1.5; font-weight: 600; letter-spacing: -0.005em; white-space: nowrap; }
+  .def .mono { font-weight: 600; }
+  .def .sq { position: absolute; left: 0; top: 18px; width: 14px; height: 14px; background: var(--red); }
+</style>
+</head>
+<body>
+  <div class="hl"><span class="sq"></span>背景 / 目标</div>
+  <div class="hr mono">BikeVision / 课程设计答辩</div>
+  <div class="toprule"></div>
+
+  <h2 class="big-title">两件事，一次做完</h2>
+
+  <div class="block-tag" style="left:96px; top:296px"><span class="sq" style="background:var(--ink)"></span>① 学习目标</div>
+  <p class="para" style="left:96px; top:364px; width:800px">理解目标检测与 YOLO 的核心概念，能讲清训练、评估、推理的完整链路。</p>
+  <div class="chips">
+    <span class="chip">目标检测</span>
+    <span class="chip">YOLO</span>
+    <span class="chip">微调</span>
+    <span class="chip">评估指标</span>
+  </div>
+
+  <div class="vline"></div>
+
+  <div class="block-tag" style="left:996px; top:296px"><span class="sq" style="background:var(--red)"></span>② 交付目标</div>
+  <p class="para" style="left:996px; top:364px; width:830px">交付一个可运行的前后端系统，并沉淀报告、答辩与演示素材。</p>
+  <div class="grid">
+    <div class="it"><span class="no">01 </span>图片检测</div>
+    <div class="it"><span class="no">02 </span>批量检测</div>
+    <div class="it"><span class="no">03 </span>视频检测</div>
+    <div class="it"><span class="no">04 </span>摄像头实时检测</div>
+    <div class="it"><span class="no">05 </span>历史记录</div>
+    <div class="it"><span class="no">06 </span>统计看板</div>
+    <div class="it"><span class="no">07 </span>模型评估</div>
+    <div class="it"><span class="no">08 </span>数据集导出</div>
+  </div>
+
+  <div class="def-rule"></div>
+  <div class="def"><span class="sq"></span>目标检测 = 找到位置（框） + 说出类别（<span class="mono">bicycle</span>） + 给出把握（置信度 <span class="mono">0.92</span>）</div>
+</body>
+</html>

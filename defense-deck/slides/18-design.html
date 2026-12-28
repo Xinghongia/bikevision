@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>18 界面 · 设计系统</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .shot { position: absolute; top: 310px; width: 780px; height: 439px; border: 2px solid var(--ink); }
+  .caption { position: absolute; top: 758px; font-size: 20px; line-height: 26px; color: var(--muted-2); white-space: nowrap; }
+
+  .feat { position: absolute; top: 830px; width: 402px; }
+  .feat .rule { width: 402px; height: 3px; background: var(--ink); }
+  .feat .k { margin-top: 12px; font-size: 29px; line-height: 34px; font-weight: 900; white-space: nowrap; }
+  .feat .v { margin-top: 8px; font-size: 21px; line-height: 1.45; font-weight: 500; color: var(--soft-ink); white-space: nowrap; }
+  .feat .v .mono { font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="hl"><span class="sq"></span>界面 / 设计系统</div>
+  <div class="hr mono">BikeVision / 课程设计答辩</div>
+  <div class="toprule"></div>
+
+  <h2 class="title">不是默认的 AntD 脸：<br>一套自己长的仪表盘设计</h2>
+
+  <img class="shot" style="left:96px" src="../assets/img/light/ui-detect.png" alt="浅色主题：检测工作台">
+  <div class="caption mono" style="left:96px">浅色主题 · 检测工作台</div>
+
+  <img class="shot" style="left:1044px" src="../assets/img/light/ui-stats-top.png" alt="浅色主题：统计看板">
+  <div class="caption mono" style="left:1044px">浅色主题 · 统计看板（ECharts 动画图表）</div>
+
+  <div class="feat" style="left:96px">
+    <div class="rule"></div>
+    <div class="k">深浅两套主题</div>
+    <div class="v">跟随系统 / 手动切换<br><span class="mono">localStorage</span> 记住选择</div>
+  </div>
+  <div class="feat" style="left:538px">
+    <div class="rule"></div>
+    <div class="k">设计令牌</div>
+    <div class="v"><span class="mono">tokens.css</span> 统一定义<br>颜色 / 字号 / 间距</div>
+  </div>
+  <div class="feat" style="left:980px">
+    <div class="rule"></div>
+    <div class="k">自己的字体与图标</div>
+    <div class="v">Bricolage Grotesque<br>JetBrains Mono · lucide 图标</div>
+  </div>
+  <div class="feat" style="left:1422px">
+    <div class="rule"></div>
+    <div class="k">顺手的小交互</div>
+    <div class="v"><span class="mono">Ctrl+K</span> 命令面板 · 数字键切页<br>Lightbox 预览 · 自定义 toast</div>
+  </div>
+
+  <div class="footnote mono">深浅主题截图来自同一套页面；侧栏可收起，窄屏自动收成图标栏</div>
+</body>
+</html>

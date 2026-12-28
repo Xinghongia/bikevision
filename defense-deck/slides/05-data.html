@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>05 数据 · 两套数据</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .ds { position: absolute; top: 348px; width: 440px; }
+  .ds .photo { display: block; width: 440px; height: 220px; border: 2px solid var(--ink); object-fit: cover; }
+  .ds .name { margin-top: 18px; font-size: 27px; line-height: 1.2; font-weight: 900; letter-spacing: -0.01em; white-space: nowrap; }
+  .ds .num { margin-top: 12px; font-size: 84px; line-height: 0.95; font-weight: 700; letter-spacing: -0.045em; white-space: nowrap; }
+  .ds .num .unit { font-family: 'Noto Sans SC', sans-serif; font-size: 30px; font-weight: 800; letter-spacing: 0; margin-left: 8px; }
+  .ds .meta { margin-top: 16px; font-size: 22px; line-height: 1.55; font-weight: 500; color: var(--soft-ink); white-space: nowrap; }
+  .ds .meta b { font-weight: 700; color: var(--ink); }
+
+  .mix { position: absolute; left: 1080px; top: 350px; width: 744px; }
+  .mix .tagline { position: relative; padding-left: 24px; font-size: 24px; line-height: 30px; font-weight: 800; letter-spacing: 0.01em; white-space: nowrap; }
+  .mix .tagline .sq { position: absolute; left: 0; top: 9px; width: 12px; height: 12px; background: var(--red); }
+  .mix .big { margin-top: 22px; font-size: 168px; line-height: 0.95; font-weight: 700; letter-spacing: -0.05em; white-space: nowrap; }
+  .mix .big .unit { font-family: 'Noto Sans SC', sans-serif; font-size: 40px; font-weight: 800; letter-spacing: 0; margin-left: 12px; }
+  .mix .sub { margin-top: 14px; font-size: 40px; line-height: 1.2; font-weight: 900; letter-spacing: -0.01em; white-space: nowrap; }
+  .mix .sub .mono { font-weight: 700; }
+
+  .split { position: absolute; left: 1080px; top: 700px; width: 744px; height: 34px; display: flex; }
+  .split div { height: 34px; }
+  .seg-train { width: 604px; background: var(--ink); }
+  .seg-val { width: 73px; background: var(--red); }
+  .seg-test { width: 67px; background: var(--gray); }
+
+  .legend { position: absolute; left: 1080px; top: 748px; width: 744px; }
+  .legend .it { position: absolute; top: 0; white-space: nowrap; }
+  .legend .lbl { font-size: 24px; line-height: 28px; font-weight: 800; }
+  .legend .lbl .sw { display: inline-block; width: 14px; height: 14px; margin-right: 10px; vertical-align: 1px; }
+  .legend .val { margin-top: 4px; font-size: 26px; line-height: 30px; font-weight: 600; letter-spacing: -0.02em; color: var(--soft-ink); }
+
+  .mixnote { position: absolute; left: 1080px; top: 842px; width: 744px; font-size: 25px; line-height: 1.52; font-weight: 500; color: var(--soft-ink); }
+</style>
+</head>
+<body>
+  <div class="hl"><span class="sq"></span>数据 / 两套数据</div>
+  <div class="hr mono">BikeVision / 课程设计答辩</div>
+  <div class="toprule"></div>
+
+  <h2 class="title">两套数据，两种视角：<br><span class="mono">13,674</span> 张街景 + <span class="mono">3,252</span> 张普通照片</h2>
+
+  <div class="ds" style="left:96px">
+    <img class="photo" src="../assets/img/street-raw.jpg" alt="Tsinghua-Daimler 行车记录仪街景原图">
+    <div class="name">骑行者街景 · Tsinghua-Daimler</div>
+    <div class="num mono">13,674<span class="unit"> 张</span></div>
+    <div class="meta"><b>22,173 框</b> · 2048×1024 行车记录仪视角<br>标注现成 YOLO 格式 · 单类 bicycle</div>
+  </div>
+
+  <div class="ds" style="left:576px">
+    <img class="photo" src="../assets/img/coco-raw-5001.jpg" alt="COCO 普通自行车照片原图">
+    <div class="name">COCO 普通照片 · train2017</div>
+    <div class="num mono">3,252<span class="unit"> 张</span></div>
+    <div class="meta"><b>7,113 框</b> · 多角度日常照片<br>val2017 另 149 张全部做跨领域 test</div>
+  </div>
+
+  <div class="mix">
+    <div class="tagline"><span class="sq"></span>合并成 · 混合数据集</div>
+    <div class="big mono">17,075<span class="unit"> 张</span></div>
+    <div class="sub"><span class="mono">29,600</span> 个框 · train / val / test</div>
+  </div>
+
+  <div class="split">
+    <div class="seg-train"></div>
+    <div class="seg-val"></div>
+    <div class="seg-test"></div>
+  </div>
+  <div class="legend">
+    <div class="it" style="left:0"><div class="lbl"><span class="sw" style="background:var(--ink)"></span>train</div><div class="val mono">13,873 张</div></div>
+    <div class="it" style="left:248px"><div class="lbl"><span class="sw" style="background:var(--red)"></span>val</div><div class="val mono">1,686 张</div></div>
+    <div class="it" style="left:496px"><div class="lbl"><span class="sw" style="background:var(--gray)"></span>test</div><div class="val mono">1,516 张</div></div>
+  </div>
+  <p class="mixnote">骑行者按 80 / 10 / 10 随机划分（seed 42）；COCO 从 train2017 抽 3,252 张，val2017 的 149 张作为跨领域 test。混合数据只写路径清单，不复制图片。</p>
+
+  <div class="footnote mono">合计 17,075 张 / 29,600 框（含 COCO test 149 张 / 314 框）；train 13,873 · val 1,686 · test 1,516</div>
+</body>
+</html>

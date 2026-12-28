@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>08 实验一 · 领域偏移</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .metric-lbl { position: absolute; left: 96px; top: 340px; font-size: 28px; line-height: 34px; font-weight: 800; letter-spacing: 0.01em; white-space: nowrap; }
+  .huge-muted { position: absolute; left: 96px; top: 392px; margin: 0; font-size: 300px; line-height: 0.82; font-weight: 800; letter-spacing: -0.055em; color: var(--muted); white-space: nowrap; }
+  .sub-metrics { position: absolute; left: 96px; top: 660px; font-size: 27px; line-height: 34px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; color: var(--ink); }
+  .explain { position: absolute; left: 96px; top: 728px; width: 980px; margin: 0; font-size: 35px; line-height: 1.52; font-weight: 600; letter-spacing: -0.01em; }
+  .explain .mono { font-weight: 600; }
+  .punch { position: absolute; left: 96px; top: 878px; font-size: 36px; line-height: 1.3; font-weight: 900; white-space: nowrap; }
+  .punch .red { font-family: 'JetBrains Mono', monospace; font-weight: 700; letter-spacing: -0.03em; }
+
+  .photo { position: absolute; left: 1180px; top: 340px; width: 600px; height: 450px; border: 2px solid var(--ink); }
+  .photo-caption { position: absolute; left: 1180px; top: 802px; width: 600px; font-size: 20px; line-height: 1.35; color: var(--muted-2); white-space: nowrap; }
+</style>
+</head>
+<body>
+  <div class="hl"><span class="sq"></span>实验一 / 发现 · 领域偏移</div>
+  <div class="hr mono">BikeVision / 课程设计答辩</div>
+  <div class="toprule"></div>
+
+  <h2 class="title">换一批普通照片，<br>同一个模型几乎什么都看不见</h2>
+
+  <div class="metric-lbl mono">COCO test mAP50 · 单域模型</div>
+  <div class="huge-muted mono">0.0266</div>
+  <div class="sub-metrics mono">mAP50-95 0.0051 · Precision 0.2006 · Recall 0.0350</div>
+
+  <p class="explain">训练时只见过行车记录仪视角 —— 拍摄角度、背景、光照、目标尺度全变了。这叫<b>领域偏移</b>（<span class="mono">domain shift</span>）。</p>
+  <div class="punch">314 个标注框里，只找回了 <span class="red">3.5%</span>。</div>
+
+  <img class="photo" src="../assets/img/coco-raw-5001.jpg" alt="COCO 普通自行车照片（训练全程未见过）">
+  <div class="photo-caption mono">COCO 普通照片 · 149 张 / 314 框 · 训练全程没见过<br>单域模型在这张图上几乎框不出来</div>
+
+  <div class="footnote mono">这不是训练失败，是训练数据与真实场景不匹配 —— 所以下一步：把普通照片混进来一起训</div>
+</body>
+</html>

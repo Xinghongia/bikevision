@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>12 工程 · 系统架构</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .panel { position: absolute; top: 336px; height: 470px; border: 2px solid var(--ink); padding: 20px 26px; }
+  .panel .pt { font-size: 30px; line-height: 1.2; font-weight: 900; letter-spacing: -0.01em; white-space: nowrap; }
+  .panel .pt .no { color: var(--red); margin-right: 10px; }
+  .panel .pt .mono { font-weight: 700; }
+
+  .pgrid { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; }
+  .pgrid div { font-size: 25px; line-height: 46px; font-weight: 600; white-space: nowrap; }
+  .stack { margin-top: 14px; font-size: 24px; line-height: 1.4; font-weight: 500; color: var(--soft-ink); white-space: nowrap; }
+
+  .layer { margin-top: 10px; border-top: 1px solid var(--hair); padding-top: 8px; }
+  .layer .lk { font-size: 21px; line-height: 25px; font-weight: 800; white-space: nowrap; }
+  .layer .lv { margin-top: 2px; font-size: 20px; line-height: 1.3; font-weight: 500; color: var(--soft-ink); }
+  .middle { margin-top: 10px; font-size: 20px; line-height: 1.35; font-weight: 700; white-space: nowrap; }
+  .middle .mono { font-weight: 600; }
+
+  .arrow { position: absolute; font-size: 58px; line-height: 1; font-weight: 700; }
+  .arrow-lbl { position: absolute; font-size: 20px; line-height: 24px; font-weight: 600; color: var(--soft-ink); white-space: nowrap; text-align: center; }
+
+  .small { position: absolute; left: 1344px; width: 480px; border: 2px solid var(--ink); padding: 16px 24px; }
+  .small .pt { font-size: 26px; line-height: 1.2; font-weight: 900; white-space: nowrap; }
+  .small .pt .no { color: var(--red); margin-right: 8px; }
+  .small .pt .mono { font-weight: 700; }
+  .small .row { margin-top: 10px; font-size: 22px; line-height: 1.35; font-weight: 600; white-space: nowrap; }
+  .small .row .mono { font-weight: 600; }
+  .small .row .dim { color: var(--soft-ink); font-weight: 500; }
+
+  .pipe { position: absolute; left: 96px; top: 830px; width: 1728px; height: 106px; border: 2px solid var(--ink); padding: 12px 28px; }
+  .pipe .pk { font-size: 23px; line-height: 28px; font-weight: 800; letter-spacing: 0.01em; white-space: nowrap; }
+  .pipe .pv { margin-top: 6px; font-size: 31px; line-height: 38px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+  .pipe .pv .mono { font-weight: 600; }
+  .pipe .pv .arr { color: var(--red); margin: 0 10px; }
+</style>
+</head>
+<body>
+  <div class="hl"><span class="sq"></span>工程 / 系统架构</div>
+  <div class="hr mono">BikeVision / 课程设计答辩</div>
+  <div class="toprule"></div>
+
+  <h2 class="title">一次检测请求怎么走？<br><span class="mono">React → FastAPI → Detector → SQLite</span></h2>
+
+  <div class="panel" style="left:96px; width:520px">
+    <div class="pt"><span class="no">①</span>前端 · <span class="mono">React 19 + TS</span></div>
+    <div class="pgrid">
+      <div>检测工作台</div><div>历史记录</div>
+      <div>记录详情</div><div>统计看板</div>
+      <div>模型评估</div><div>数据集</div>
+      <div>模型中心</div><div>系统信息</div>
+    </div>
+    <div class="stack">Vite · Ant Design 6 · ECharts 6<br>Lightbox · 深浅色主题<br>Ctrl+K 命令面板 · 数字键切页</div>
+  </div>
+
+  <div class="arrow" style="left:628px; top:490px">→</div>
+  <div class="arrow-lbl mono" style="left:626px; top:560px; width:76px">/api</div>
+
+  <div class="panel" style="left:712px; width:548px">
+    <div class="pt"><span class="no">②</span>后端 · <span class="mono">FastAPI :8000</span></div>
+    <div class="layer">
+      <div class="lk mono">routers</div>
+      <div class="lv mono">detect · history · stats · models · dataset · system</div>
+    </div>
+    <div class="layer">
+      <div class="lk mono">services</div>
+      <div class="lv mono">detection · video_jobs · detector · visualize</div>
+    </div>
+    <div class="layer">
+      <div class="lk mono">repositories</div>
+      <div class="lv mono">detections · jobs（唯一写 SQL 的层）</div>
+    </div>
+    <div class="layer">
+      <div class="lk mono">core</div>
+      <div class="lv mono">config · SQLite WAL</div>
+    </div>
+    <div class="middle">中间件 <span class="mono">security_guard</span>：可选 API Key · 上传限流</div>
+  </div>
+
+  <div class="arrow" style="left:1274px; top:490px">→</div>
+
+  <div class="small" style="top:336px; height:204px">
+    <div class="pt"><span class="no">③</span>检测器单例 <span class="mono">Detector</span></div>
+    <div class="row"><span class="mono">.pt</span> → PyTorch / CUDA <span class="dim">本地开发</span></div>
+    <div class="row"><span class="mono">.onnx</span> → ONNX Runtime <span class="dim">Docker CPU</span></div>
+    <div class="row"><span class="dim">线程锁 · 阈值 · 类别过滤</span></div>
+  </div>
+
+  <div class="small" style="top:558px; height:208px">
+    <div class="pt"><span class="no">④</span>存储 <span class="mono">SQLite · WAL</span></div>
+    <div class="row"><span class="mono">detections</span> <span class="dim">检测记录 · 修正框</span></div>
+    <div class="row"><span class="mono">video_jobs</span> <span class="dim">视频任务 · 跟踪计数</span></div>
+    <div class="row"><span class="dim">uploads/ · results/ 落盘</span></div>
+  </div>
+
+  <div class="pipe">
+    <div class="pk">训练流水线 · <span class="mono">ml/</span></div>
+    <div class="pv"><span class="mono">数据下载</span><span class="arr">→</span><span class="mono">划分</span><span class="arr">→</span><span class="mono">微调 30 轮</span><span class="arr">→</span><span class="mono">评估</span><span class="arr">→</span><span class="mono">导出 ONNX</span><span class="arr">→</span>后端加载权重</div>
+  </div>
+
+  <div class="footnote mono">router 不写 SQL，repositories 是唯一写 SQL 的层；指标 JSON 与评估图 → 模型评估页；修正框 → 数据集导出</div>
+</body>
+</html>

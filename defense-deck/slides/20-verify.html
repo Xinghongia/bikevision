@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>20 验证 · 测过什么、没测什么</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .col { position: absolute; top: 296px; width: 844px; }
+  .col .rule { width: 844px; height: 3px; background: var(--ink); }
+  .col .tag { margin-top: 18px; font-size: 36px; line-height: 44px; font-weight: 900; white-space: nowrap; }
+  .col .tag .mk { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 30px; font-weight: 700; width: 52px; height: 52px; line-height: 50px; text-align: center; color: var(--paper); background: var(--ink); margin-right: 16px; vertical-align: 3px; }
+  .col .sub { margin-top: 6px; font-size: 23px; line-height: 30px; font-weight: 500; color: var(--soft-ink); white-space: nowrap; }
+  .col ul { margin: 22px 0 0 0; padding: 0; list-style: none; }
+  .col li { font-size: 25px; line-height: 56px; font-weight: 500; white-space: nowrap; }
+  .col li::before { content: ""; display: inline-block; width: 12px; height: 12px; background: var(--ink); margin-right: 16px; vertical-align: 2px; }
+  .col li .mono { font-weight: 600; }
+  .col-r .rule { background: var(--red); }
+  .col-r .tag { color: var(--red); }
+  .col-r .tag .mk { background: var(--red); }
+  .col-r li::before { background: var(--red); }
+</style>
+</head>
+<body>
+  <div class="hl"><span class="sq"></span>验证 / 测过什么、没测什么</div>
+  <div class="hr mono">BikeVision / 课程设计答辩</div>
+  <div class="toprule"></div>
+
+  <h2 class="title">测过的，和如实说没测过的</h2>
+
+  <div class="col" style="left:96px">
+    <div class="rule"></div>
+    <div class="tag"><span class="mk">✓</span>已通过</div>
+    <div class="sub">能跑、能复现、有输出为证</div>
+    <ul>
+      <li><span class="mono">pytest 9 passed</span>：框转换 3 · 汇总 2 · 跟踪 / 鉴权 / 限流 4</li>
+      <li><span class="mono">tsc --noEmit</span> ✓　<span class="mono">npm run build</span> ✓（Vite 8，约 1 秒）</li>
+      <li>CI 冒烟 8 项全过：models · index · evaluation · eval asset<br>dataset · heatmap · SPA ×2（另含图片检测接口）</li>
+      <li>浏览器全流程：检测 · 纠错 · 对比 · 热力 · 评估 · 视频跟踪</li>
+      <li>ONNX 模式：health / models / 检测 36 ms / 权重切换</li>
+      <li>Docker CI 实测：镜像 <span class="mono">262 MiB</span>，run <span class="mono">51932666788</span></li>
+    </ul>
+  </div>
+
+  <div class="col col-r" style="left:980px">
+    <div class="rule"></div>
+    <div class="tag"><span class="mk">!</span>没测 / 边界</div>
+    <div class="sub">说清楚比装作没有更重要</div>
+    <ul>
+      <li>真实摄像头硬件没实测：只验了空态和拒绝权限的提示</li>
+      <li>2 核 CPU 上长视频慢，演示建议放短片段</li>
+      <li>轻量 IoU 跟踪 ≠ ByteTrack：遮挡、镜头抖动会断轨迹</li>
+      <li>前端包体积偏大（ECharts / AntD），还没按路由分包</li>
+      <li>跨域的极端场景（夜间、雨天、大角度）仍可能漏检</li>
+      <li>没有账号体系；公网部署仍需 HTTPS 与反向代理</li>
+    </ul>
+  </div>
+
+  <div class="footnote mono">自动化测试见 backend/tests（9 项）；CI 冒烟见 .github/workflows/docker.yml；浏览器验证用 ego-browser 截图核对</div>
+</body>
+</html>

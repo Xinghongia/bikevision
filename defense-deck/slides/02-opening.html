@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>02 开场 · 让每一辆自行车被看见</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .statement { position: absolute; left: 96px; top: 142px; margin: 0; font-size: 116px; line-height: 1.1; font-weight: 900; letter-spacing: -0.03em; color: var(--ink); white-space: nowrap; }
+  .lead { position: absolute; left: 96px; top: 556px; font-size: 34px; line-height: 1.5; font-weight: 500; color: var(--soft-ink); white-space: nowrap; }
+  .lead .mono { font-weight: 600; }
+  .band { position: absolute; left: 96px; top: 646px; width: 1728px; height: 328px; margin: 0; }
+  .band img { display: block; width: 1728px; height: 328px; object-fit: cover; object-position: 50% 48%; border: 2px solid var(--ink); }
+  .band-caption { position: absolute; left: 96px; top: 1000px; font-size: 20px; line-height: 26px; color: var(--muted-2); white-space: nowrap; }
+</style>
+</head>
+<body>
+  <div class="hl"><span class="sq"></span>开场 / 一句话</div>
+  <div class="hr mono">BikeVision / 课程设计答辩</div>
+  <div class="toprule"></div>
+
+  <div class="statement">让街上的每一辆自行车<br>被<span class="red">「看见」</span>，并且做成<br>一整套能用的系统</div>
+  <p class="lead">从数据、训练、评估，到后端、前端、部署 —— 一个完整的自行车检测系统。</p>
+
+  <figure class="band">
+    <img src="../assets/img/street-detect.jpg" width="1728" height="328" alt="行车记录仪街景：混合模型框出 3 辆自行车">
+  </figure>
+  <div class="band-caption mono">行车记录仪街景 · 混合模型检出 3 辆自行车：bicycle 0.92 / 0.82 / 0.64</div>
+</body>
+</html>

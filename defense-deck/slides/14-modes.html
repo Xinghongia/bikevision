@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>14 功能 · 四种检测模式</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .card { position: absolute; top: 268px; width: 402px; }
+  .card .shot { display: block; width: 402px; height: 226px; border: 2px solid var(--ink); object-fit: cover; }
+  .card .shot-alt { width: 402px; height: 226px; border: 2px solid var(--ink); background: var(--ink); color: var(--paper); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .card .shot-alt .n { font-size: 118px; line-height: 1; font-weight: 700; letter-spacing: -0.05em; white-space: nowrap; }
+  .card .shot-alt .n .le { color: var(--red); font-family: 'Noto Sans SC', sans-serif; font-size: 66px; font-weight: 900; vertical-align: 22px; margin-right: 4px; }
+  .card .shot-alt .t { margin-top: 8px; font-size: 22px; line-height: 28px; font-weight: 600; color: #CFC9BA; white-space: nowrap; }
+  .card .h { margin-top: 20px; font-size: 38px; line-height: 1.2; font-weight: 900; letter-spacing: -0.015em; white-space: nowrap; }
+  .card .h .no { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 600; color: var(--muted-2); margin-right: 10px; vertical-align: 3px; }
+  .card .d { margin-top: 10px; font-size: 24px; line-height: 1.5; font-weight: 500; color: var(--soft-ink); }
+
+  .shared { position: absolute; left: 96px; top: 812px; width: 1728px; font-size: 30px; line-height: 1.4; font-weight: 500; white-space: nowrap; }
+  .shared .t { font-size: 24px; font-weight: 800; padding: 4px 14px; border: 2px solid var(--ink); margin-right: 16px; }
+  .shared .mono { font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="hl"><span class="sq"></span>功能 / 四种检测模式</div>
+  <div class="hr mono">BikeVision / 课程设计答辩</div>
+  <div class="toprule"></div>
+
+  <h2 class="title">四种检测模式，一个工作台</h2>
+
+  <div class="card" style="left:96px">
+    <img class="shot" src="../assets/img/light/ui-detect.png" alt="检测工作台 · 图片模式（浅色）">
+    <div class="h"><span class="no">01 </span>图片检测</div>
+    <div class="d">上传一张图 → 标注结果图 + 逐框明细 + 置信度；可看原图 / 结果对比</div>
+  </div>
+
+  <div class="card" style="left:538px">
+    <div class="shot-alt">
+      <div class="n mono"><span class="le">≤</span>12</div>
+      <div class="t">张 / 次 · 合并推理</div>
+    </div>
+    <div class="h"><span class="no">02 </span>批量检测</div>
+    <div class="d">一次最多 12 张，合并推理、逐张返回结果</div>
+  </div>
+
+  <div class="card" style="left:980px">
+    <img class="shot" src="../assets/img/light/ui-video.png" alt="检测工作台 · 视频模式（浅色）">
+    <div class="h"><span class="no">03 </span>视频检测</div>
+    <div class="d">后台异步处理，进度轮询、可取消；输出 H.264 可播放</div>
+  </div>
+
+  <div class="card" style="left:1422px">
+    <img class="shot" src="../assets/img/light/ui-camera.png" alt="检测工作台 · 摄像头模式（浅色）">
+    <div class="h"><span class="no">04 </span>摄像头实时检测</div>
+    <div class="d">浏览器取流逐帧推理、画面叠框；<b>不落盘、不写历史</b></div>
+  </div>
+
+  <div class="shared"><span class="t">共用</span>置信度阈值 <span class="mono">0.05–0.95</span>　·　模型热切换　·　多类别权重可选类别过滤（<span class="mono">classes</span>）　·　结果自动入历史</div>
+
+  <div class="footnote mono">界面截图为浅色主题 · 图片模式空态；视频模式含「多目标跟踪 + 越线计数」勾选项与最近任务列表</div>
+</body>
+</html>

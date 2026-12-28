@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>16 功能 · 统计与模型评估</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .shot { position: absolute; top: 322px; width: 820px; height: 461px; border: 2px solid var(--ink); }
+  .caption { position: absolute; top: 792px; width: 820px; font-size: 20px; line-height: 1.35; color: var(--muted-2); white-space: nowrap; }
+
+  .stat { position: absolute; top: 876px; width: 520px; }
+  .stat .rule { width: 520px; height: 3px; background: var(--ink); }
+  .stat .v { margin-top: 12px; font-size: 54px; line-height: 1; font-weight: 700; letter-spacing: -0.04em; white-space: nowrap; }
+  .stat .v .u { font-family: 'Noto Sans SC', sans-serif; font-size: 24px; font-weight: 800; letter-spacing: 0; margin-left: 10px; }
+  .stat .k { margin-top: 10px; font-size: 23px; line-height: 1.3; font-weight: 500; color: var(--soft-ink); white-space: nowrap; }
+</style>
+</head>
+<body>
+  <div class="hl"><span class="sq"></span>功能 / 统计与模型评估</div>
+  <div class="hr mono">BikeVision / 课程设计答辩</div>
+  <div class="toprule"></div>
+
+  <h2 class="title">统计看板看「用得怎么样」，<br>模型评估看「模型有多准」</h2>
+
+  <img class="shot" style="left:96px" src="../assets/img/light/ui-stats-heatmap.png" alt="统计看板（浅色）：置信度分布、模型使用情况、检测框位置热力图">
+  <div class="caption mono" style="left:96px">统计看板 · 置信度分布 / 模型使用情况 / 检测框位置热力图</div>
+
+  <img class="shot" style="left:1004px" src="../assets/img/light/ui-evaluation.png" alt="模型评估页（浅色）：指标表、与官方基线雷达图、图集">
+  <div class="caption mono" style="left:1004px">模型评估 · 8 组指标表 / 官方基线雷达图 / 8 张图集</div>
+
+  <div class="stat" style="left:96px">
+    <div class="rule"></div>
+    <div class="v mono">96<span class="u"> 格 · 12×8 热力网格</span></div>
+    <div class="k">按图片尺寸归一化每个框的中心点</div>
+  </div>
+  <div class="stat" style="left:700px">
+    <div class="rule"></div>
+    <div class="v mono">8 + 8<span class="u"> 组指标 · 张图集</span></div>
+    <div class="k">各权重在不同测试集上的指标与曲线</div>
+  </div>
+  <div class="stat" style="left:1304px">
+    <div class="rule"></div>
+    <div class="v mono">6<span class="u"> 档时间范围</span></div>
+    <div class="k">今天 / 7 / 14 / 30 天 / 全部 / 自定义</div>
+  </div>
+
+  <div class="footnote mono">模型评估读取 ml/runs 的 8 个 eval_*_metrics.json、compare.json 与评估图；所有图表支持导出 PNG</div>
+</body>
+</html>

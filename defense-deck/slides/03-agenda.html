@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>03 路线 · 今天讲四件事</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .agenda-title { position: absolute; left: 96px; top: 112px; margin: 0; font-size: 124px; line-height: 1.08; font-weight: 900; letter-spacing: -0.025em; white-space: nowrap; }
+  .col { position: absolute; top: 306px; width: 402px; }
+  .col .rule { width: 402px; height: 3px; background: var(--ink); }
+  .col .num { margin-top: 16px; font-size: 118px; line-height: 1; font-weight: 700; letter-spacing: -0.05em; }
+  .col .head { margin-top: 18px; font-size: 50px; line-height: 1.15; font-weight: 900; letter-spacing: -0.01em; white-space: nowrap; }
+  .col .desc { margin-top: 10px; font-size: 26px; line-height: 1.4; font-weight: 500; color: var(--soft-ink); white-space: nowrap; }
+  .col .items { margin: 26px 0 0 0; padding: 0; list-style: none; }
+  .col .items li { font-size: 25px; line-height: 44px; font-weight: 500; color: var(--muted-2); white-space: nowrap; }
+  .col .items li::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 14px; vertical-align: 2px; }
+  .col-1 .items li::before { background: var(--ink); }
+  .col-2 .items li::before { background: var(--red); }
+  .col-3 .items li::before { background: var(--ink); }
+  .col-4 .items li::before { background: var(--ink); }
+</style>
+</head>
+<body>
+  <div class="hl"><span class="sq"></span>路线 / 今天讲四件事</div>
+  <div class="hr mono">BikeVision / 课程设计答辩</div>
+  <div class="toprule"></div>
+
+  <h2 class="agenda-title">今天讲四件事</h2>
+
+  <div class="col col-1" style="left:96px">
+    <div class="rule"></div>
+    <div class="num mono">01</div>
+    <div class="head">数据与模型</div>
+    <div class="desc">两套数据 + YOLO26n 微调</div>
+    <ul class="items">
+      <li>数据来源与划分</li>
+      <li>为什么选 YOLO26n</li>
+      <li>实验一：单域微调</li>
+    </ul>
+  </div>
+
+  <div class="col col-2" style="left:538px">
+    <div class="rule"></div>
+    <div class="num mono">02</div>
+    <div class="head">实验结果</div>
+    <div class="desc">领域偏移与混合训练</div>
+    <ul class="items">
+      <li>发现：领域偏移</li>
+      <li>实验二：混合训练</li>
+      <li>对比官方基线</li>
+      <li>训练曲线与误差</li>
+    </ul>
+  </div>
+
+  <div class="col col-3" style="left:980px">
+    <div class="rule"></div>
+    <div class="num mono">03</div>
+    <div class="head">系统与功能</div>
+    <div class="desc">前后端一整套系统</div>
+    <ul class="items">
+      <li>系统架构 · 双推理后端</li>
+      <li>四种检测模式</li>
+      <li>纠错与数据闭环</li>
+      <li>统计看板 · 模型评估</li>
+      <li>视频异步与跟踪计数</li>
+      <li>前后端界面设计</li>
+    </ul>
+  </div>
+
+  <div class="col col-4" style="left:1422px">
+    <div class="rule"></div>
+    <div class="num mono">04</div>
+    <div class="head">部署与验证</div>
+    <div class="desc">262 MiB，跑在 2C2G 上</div>
+    <ul class="items">
+      <li>两阶段 Docker 镜像</li>
+      <li>ONNX Runtime 双后端</li>
+      <li>GitHub Actions 自动构建</li>
+      <li>测过什么、没测什么</li>
+    </ul>
+  </div>
+
+  <div class="footnote mono">对应第 04–20 页 · 最后第 21–22 页是总结与致谢</div>
+</body>
+</html>

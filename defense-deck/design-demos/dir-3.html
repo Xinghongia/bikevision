@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>BikeVision 答辩 PPT · dir-3 街景特刊（封面 + 数据页）</title>
+<style>
+  /* ---------- 字体：本地可变拉丁字体 + 系统中文 ---------- */
+  @font-face{
+    font-family:'Bricolage Grotesque';
+    src:url('../assets/fonts/bricolage-grotesque-latin-wght-normal.woff2') format('woff2');
+    font-weight:100 900; font-style:normal; font-display:swap;
+  }
+  @font-face{
+    font-family:'JetBrains Mono';
+    src:url('../assets/fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
+    font-weight:100 900; font-style:normal; font-display:swap;
+  }
+
+  :root{
+    --ink:#0d1512;          /* 墨绿黑：取自阴天街景的暗部 */
+    --sign:#ffd23f;         /* 反光路牌黄 */
+    --paper:#f4f1e8;        /* 纸白 */
+    --serif:'Source Han Serif SC','Noto Serif SC',serif;
+    --sans:'Noto Sans SC','Microsoft YaHei',sans-serif;
+    --mono:'JetBrains Mono','Noto Sans SC',monospace;
+    --display:'Bricolage Grotesque','Noto Sans SC',sans-serif;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{background:var(--ink);}
+  body{font-family:var(--sans);-webkit-font-smoothing:antialiased;}
+
+  /* 两张代表页：各 1920×1080，上下紧贴 */
+  .slide{position:relative;width:1920px;height:1080px;overflow:hidden;display:block;}
+
+  /* =========================================================
+     01 · 封面 —— 满版街景 + 压在暗部的宋体刊头
+     ========================================================= */
+  .cover{background:var(--ink);color:var(--paper);}
+
+  .cover-photo{position:absolute;inset:0;overflow:hidden;}
+  .cover-photo img{
+    display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%;
+    transform-origin:50% 50%;
+    animation:kenburns 12s ease-in-out infinite alternate;
+    will-change:transform;
+  }
+  @keyframes kenburns{ from{transform:scale(1);} to{transform:scale(1.06);} }
+
+  /* 底部深色渐变：只压暗路面，把标题托起来；检测框所在的中段保持原色 */
+  .cover-shade{
+    position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg,
+      rgba(13,21,18,0) 50%,
+      rgba(13,21,18,.26) 62%,
+      rgba(13,21,18,.58) 74%,
+      rgba(13,21,18,.84) 87%,
+      rgba(13,21,18,.94) 100%);
+  }
+
+  /* 左上：刊名块（反光路牌黄底 + 墨字） */
+  .brand{
+    position:absolute;left:96px;top:64px;height:68px;
+    display:flex;align-items:center;gap:14px;
+    padding:0 24px 0 20px;background:var(--sign);color:var(--ink);
+  }
+  .brand-mark{width:16px;height:16px;background:var(--ink);}   /* 一个小方块 = 检测框 */
+  .brand-name{font-family:var(--display);font-weight:800;font-size:38px;line-height:38px;letter-spacing:-.01em;}
+
+  /* 右上：栏目标签 */
+  .issue{
+    position:absolute;right:96px;top:64px;height:68px;line-height:68px;
+    padding:0 26px;background:var(--ink);color:var(--paper);
+    font-family:var(--mono);font-weight:500;font-size:24px;letter-spacing:.14em;
+  }
+  .issue .y{color:var(--sign);}
+
+  /* 左下：主标题 + 副题 + 署名 */
+  .cover-copy{position:absolute;left:96px;right:96px;bottom:60px;}
+  .cover-title{
+    /* -5px：大字「看」的左侧字面留白，做视觉对齐让笔画落在 96px 竖线上 */
+    margin-left:-5px;
+    font-family:var(--serif);font-weight:900;font-size:178px;line-height:1.04;letter-spacing:.03em;
+    color:var(--paper);text-shadow:0 6px 44px rgba(13,21,18,.45);
+  }
+  .cover-rule{width:96px;height:8px;background:var(--sign);margin:28px 0 22px;}
+  .cover-sub{font-family:var(--sans);font-weight:500;font-size:40px;line-height:1.3;letter-spacing:.02em;color:var(--paper);margin-bottom:14px;}
+  .cover-meta{font-family:var(--sans);font-weight:400;font-size:30px;line-height:1.3;letter-spacing:.01em;color:rgba(244,241,232,.82);}
+
+  /* 右下：照片边缘的图注（底边与左侧署名对齐） */
+  .cover-cap{position:absolute;right:96px;bottom:58px;text-align:right;}
+  .cover-cap .cap-line{display:block;font-family:var(--sans);font-weight:500;font-size:28px;line-height:1.3;letter-spacing:.02em;color:rgba(244,241,232,.95);}
+  .cover-cap .cap-num{display:block;margin-top:10px;font-family:var(--mono);font-weight:500;font-size:26px;line-height:1.3;letter-spacing:.03em;color:var(--sign);}
+
+  /* =========================================================
+     02 · 数据页 —— 左 1/3 深色数据栏 + 右 2/3 满版 COCO 街拍
+     ========================================================= */
+  .data{background:var(--ink);color:var(--paper);}
+
+  .data-col{position:absolute;left:0;top:0;width:640px;height:1080px;padding:56px 56px 0;background:var(--ink);}
+
+  .kicker{display:flex;align-items:center;gap:14px;height:32px;}
+  .kicker .k-sq{width:14px;height:14px;background:var(--sign);}
+  .kicker .k-en{font-family:var(--mono);font-weight:600;font-size:22px;line-height:1;letter-spacing:.12em;color:var(--sign);}
+  .kicker .k-cn{font-family:var(--sans);font-weight:500;font-size:24px;line-height:1;color:rgba(244,241,232,.72);}
+
+  .data-title{
+    margin-top:22px;font-family:var(--serif);font-weight:900;font-size:46px;line-height:1.36;
+    letter-spacing:0;color:var(--paper);
+  }
+
+  .figs{margin-top:28px;}
+  .fig-label{font-family:var(--sans);font-weight:500;font-size:26px;line-height:1.3;letter-spacing:.01em;color:rgba(244,241,232,.66);}
+  .fig-num{font-family:var(--display);letter-spacing:-.01em;color:var(--paper);}
+  .fig-num.old{font-weight:600;font-size:88px;line-height:.94;margin-top:4px;animation:oldOut 1.05s cubic-bezier(.2,.7,.2,1) both;}
+  .fig-num.new{font-weight:800;font-size:152px;line-height:.92;margin-top:2px;animation:newIn 1.05s cubic-bezier(.2,.7,.2,1) both;}
+  .fig-gain{display:flex;align-items:center;gap:14px;height:46px;margin-top:12px;animation:gainIn 1.05s cubic-bezier(.2,.7,.2,1) both;}
+  .fig-gain .tri{width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-bottom:20px solid var(--sign);}
+  .fig-gain .val{font-family:var(--mono);font-weight:600;font-size:42px;line-height:1;letter-spacing:.01em;color:var(--sign);}
+
+  @keyframes oldOut{ 0%,16%{opacity:1;} 62%,100%{opacity:.42;} }
+  @keyframes newIn{ 0%,40%{opacity:0;transform:translateY(20px);} 90%,100%{opacity:1;transform:translateY(0);} }
+  @keyframes gainIn{ 0%,58%{opacity:0;transform:translateY(8px);} 94%,100%{opacity:1;transform:translateY(0);} }
+
+  .cost{margin-top:30px;border-top:1px solid rgba(244,241,232,.18);padding-top:16px;}
+  .cost-label{display:flex;align-items:center;gap:12px;font-family:var(--sans);font-weight:500;font-size:25px;line-height:1.3;color:rgba(244,241,232,.66);}
+  .cost-tag{display:inline-block;padding:2px 10px 3px;border:1.5px solid var(--sign);color:var(--sign);font-size:22px;font-weight:600;line-height:1.2;letter-spacing:.06em;}
+  .cost-nums{display:flex;align-items:baseline;gap:14px;margin-top:8px;font-family:var(--mono);font-weight:500;font-size:36px;line-height:1.25;}
+  .cost-nums .c1{color:rgba(244,241,232,.62);}
+  .cost-nums .c-arrow{color:rgba(244,241,232,.5);}
+  .cost-nums .c2{color:var(--paper);font-weight:600;}
+  .cost-nums .c-delta{margin-left:auto;color:var(--sign);font-weight:600;}
+
+  /* 底部一句话结论：整条路牌黄，墨字 */
+  .punch{position:absolute;left:0;right:0;bottom:0;height:172px;background:var(--sign);color:var(--ink);display:flex;align-items:center;padding:0 56px;}
+  .punch span{font-family:var(--serif);font-weight:900;font-size:58px;line-height:1;letter-spacing:.01em;}
+
+  /* 右侧：满版 COCO 街拍 + 底部图注 */
+  .data-photo{position:absolute;left:640px;top:0;width:1280px;height:1080px;overflow:hidden;}
+  .data-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:100% 50%;}
+  .data-shade{
+    position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg,
+      rgba(13,21,18,0) 63%,
+      rgba(13,21,18,.20) 74%,
+      rgba(13,21,18,.62) 84%,
+      rgba(13,21,18,.86) 92%,
+      rgba(13,21,18,.94) 100%);
+  }
+  .data-cap{position:absolute;left:56px;bottom:104px;max-width:900px;}
+  .data-cap .tick{width:48px;height:6px;background:var(--sign);margin-bottom:16px;}
+  .data-cap p{font-family:var(--sans);font-weight:400;font-size:28px;line-height:1.55;letter-spacing:.01em;color:rgba(244,241,232,.95);text-shadow:0 2px 18px rgba(13,21,18,.65);}
+  .data-foot{
+    position:absolute;left:56px;right:56px;bottom:38px;
+    display:flex;justify-content:space-between;align-items:baseline;
+    padding-top:13px;border-top:1px solid rgba(244,241,232,.24);
+  }
+  .data-foot .f-l{font-family:var(--mono);font-weight:500;font-size:25px;line-height:1.3;letter-spacing:.02em;color:rgba(244,241,232,.95);}
+  .data-foot .f-r{font-family:var(--mono);font-weight:400;font-size:25px;line-height:1.3;letter-spacing:.01em;color:rgba(244,241,232,.86);}
+</style>
+</head>
+<body>
+
+<!-- ================= 01 封面 ================= -->
+<section class="slide cover" id="cover">
+  <div class="cover-photo">
+    <img src="../assets/img/street-detect.jpg" alt="行车记录仪街景：模型用绿框标出 3 辆自行车，置信度 0.92 / 0.82 / 0.64">
+  </div>
+  <div class="cover-shade" aria-hidden="true"></div>
+
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-name">BikeVision</span>
+  </div>
+  <div class="issue">COURSE PROJECT · <span class="y">2026.12</span></div>
+
+  <div class="cover-copy">
+    <h1 class="cover-title">看见每一辆自行车</h1>
+    <div class="cover-rule" aria-hidden="true"></div>
+    <p class="cover-sub">基于 YOLO 的自行车检测系统 · 课程设计答辩</p>
+    <p class="cover-meta">答辩人：XXX · 学号：XXX · 指导教师：XXX · 2026.12</p>
+  </div>
+
+  <figure class="cover-cap">
+    <figcaption>
+      <span class="cap-line">Tsinghua-Daimler 行车记录仪街景 · 检出 3 辆自行车</span>
+      <span class="cap-num">bicycle 0.92 / 0.82 / 0.64</span>
+    </figcaption>
+  </figure>
+</section>
+
+<!-- ================= 02 数据页 ================= -->
+<section class="slide data" id="data">
+  <div class="data-col">
+    <div class="kicker">
+      <span class="k-sq" aria-hidden="true"></span>
+      <span class="k-en">EXPERIMENT 02</span>
+      <span class="k-cn">混合训练</span>
+    </div>
+
+    <h2 class="data-title">混入 3,252 张普通照片，<br>普通照片 mAP50<br>从 0.0266 涨到 0.5291</h2>
+
+    <div class="figs">
+      <div class="fig-label">单域模型 · COCO test mAP50</div>
+      <div class="fig-num old">0.0266</div>
+      <div class="fig-gain"><span class="tri" aria-hidden="true"></span><span class="val">+0.503</span></div>
+      <div class="fig-label">混合模型 · COCO test mAP50</div>
+      <div class="fig-num new">0.5291</div>
+    </div>
+
+    <div class="cost">
+      <div class="cost-label"><span class="cost-tag">代价</span><span>骑行者 test mAP50</span></div>
+      <div class="cost-nums"><span class="c1">0.9323</span><span class="c-arrow">→</span><span class="c2">0.9225</span><span class="c-delta">−0.010</span></div>
+    </div>
+
+    <div class="punch"><span>用 1 个点换 50 个点</span></div>
+  </div>
+
+  <div class="data-photo">
+    <img src="../assets/img/coco-detect-5001.jpg" alt="COCO 普通照片：街头人群后面停着一辆自行车，混合模型用绿框标出 bicycle 0.40">
+    <div class="data-shade" aria-hidden="true"></div>
+
+    <figure class="data-cap">
+      <div class="tick" aria-hidden="true"></div>
+      <figcaption>
+        <p>绿框是模型看见的：人群后面停着一辆自行车 —— bicycle 0.40。</p>
+        <p>COCO 普通照片上，单域模型几乎检不出 —— mAP50 只有 0.0266。</p>
+      </figcaption>
+    </figure>
+
+    <div class="data-foot">
+      <span class="f-l">COCO test · 149 张 / 314 框</span>
+      <span class="f-r">混合数据 = 13,674 张骑行者 + 3,252 张 COCO 普通自行车</span>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

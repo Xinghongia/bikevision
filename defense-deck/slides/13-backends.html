@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>13 工程 · 双推理后端</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .card { position: absolute; top: 332px; height: 418px; border: 2px solid var(--ink); padding: 26px 32px; }
+  .card .ext { font-size: 76px; line-height: 1; font-weight: 700; letter-spacing: -0.05em; white-space: nowrap; }
+  .card .ext .rt { font-family: 'Noto Sans SC', sans-serif; font-size: 34px; font-weight: 900; letter-spacing: -0.01em; margin-left: 16px; }
+  .card .badge { display: inline-block; margin-top: 18px; font-size: 24px; line-height: 30px; font-weight: 800; padding: 6px 16px; border: 2px solid var(--ink); white-space: nowrap; }
+  .card .rows { margin-top: 22px; }
+  .card .rw { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--hair); padding: 10px 0 6px; }
+  .card .rw .k { font-size: 25px; line-height: 32px; font-weight: 500; color: var(--soft-ink); }
+  .card .rw .v { font-size: 29px; line-height: 34px; font-weight: 700; white-space: nowrap; }
+  .card.onnx .ext { color: var(--red); }
+  .card.onnx .badge { border-color: var(--red); color: var(--red); }
+
+  .mid { position: absolute; left: 899px; width: 144px; text-align: center; }
+  .mid .m1 { font-size: 24px; line-height: 30px; font-weight: 800; white-space: nowrap; }
+  .mid .arr { font-size: 56px; line-height: 62px; font-weight: 700; }
+  .mid .m2 { font-size: 20px; line-height: 26px; font-weight: 600; color: var(--soft-ink); white-space: nowrap; }
+
+  .check { position: absolute; left: 96px; top: 800px; width: 1728px; font-size: 29px; line-height: 1.55; font-weight: 500; white-space: nowrap; }
+  .check .l2 { display: inline-block; margin-left: 168px; }
+  .check .t { font-size: 24px; font-weight: 800; padding: 4px 14px; border: 2px solid var(--ink); margin-right: 16px; }
+  .check .mono { font-weight: 700; }
+  .check .red { font-weight: 700; }
+</style>
+</head>
+<body>
+  <div class="hl"><span class="sq"></span>工程 / 双推理后端</div>
+  <div class="hr mono">BikeVision / 课程设计答辩</div>
+  <div class="toprule"></div>
+
+  <h2 class="title">同一份权重，两种跑法：<br>本地 GPU 开发，CPU 上部署</h2>
+
+  <div class="card pt" style="left:96px; width:780px">
+    <div class="ext mono">.pt<span class="rt">PyTorch · CUDA</span></div>
+    <div class="badge">本地开发 / 训练机</div>
+    <div class="rows">
+      <div class="rw"><span class="k">推理设备</span><span class="v mono">CUDA / CPU</span></div>
+      <div class="rw"><span class="k">权重体积</span><span class="v mono">5.2 MB</span></div>
+      <div class="rw"><span class="k">适用场景</span><span class="v">本地开发 · 训练机</span></div>
+    </div>
+  </div>
+
+  <div class="mid" style="top:380px">
+    <div class="m1">同一份<br>权重</div>
+    <div class="arr">→</div>
+    <div class="m2 mono">export<br>ONNX</div>
+  </div>
+
+  <div class="card onnx" style="left:1064px; width:760px">
+    <div class="ext mono">.onnx<span class="rt">ONNX Runtime · CPU</span></div>
+    <div class="badge">Docker · 2 核 2G</div>
+    <div class="rows">
+      <div class="rw"><span class="k">推理设备</span><span class="v mono">CPU</span></div>
+      <div class="rw"><span class="k">权重体积</span><span class="v mono">9.4 MB</span></div>
+      <div class="rw"><span class="k">适用场景</span><span class="v">Docker 小内存部署</span></div>
+    </div>
+  </div>
+
+  <div class="check"><span class="t">一致性验证</span>同一张图：PyTorch <span class="mono">0.397</span> vs ONNX <span class="mono">0.414</span>（差 <span class="red">≈0.02</span>），框坐标误差 <span class="mono">&lt; 2px</span><br><span class="l2">输出形状 <span class="mono">(1, 5, 8400)</span> = 4 个坐标 + 1 个类别分数，乘 8400 个候选框</span></div>
+
+  <div class="footnote mono">同一份训练权重导出 ONNX，精度基本无损；torch / ultralytics 改为懒加载，镜像里没有它们也能正常启动</div>
+</body>
+</html>

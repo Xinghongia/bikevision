@@ -6,6 +6,7 @@ import FileDropZone from '../../components/FileDropZone'
 import Panel from '../../components/Panel'
 import { toast } from '../../components/Toast'
 import type { BatchResponse } from '../../types'
+import ResultInspector from './ResultInspector'
 
 interface Props {
   conf: number
@@ -16,6 +17,7 @@ interface Props {
 export default function BatchDetect({ conf, classes, onBusyChange }: Props) {
   const [files, setFiles] = useState<File[]>([])
   const [result, setResult] = useState<BatchResponse | null>(null)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [upload, setUpload] = useState(0)
 
@@ -30,6 +32,7 @@ export default function BatchDetect({ conf, classes, onBusyChange }: Props) {
     try {
       const data = await detectBatch(files, { conf, classes, onUploadProgress: setUpload })
       setResult(data)
+      setSelectedId(null)
       toast.success(
         `批量完成：${data.total} 张图`,
         `共检出 ${data.total_bicycles} 辆，总耗时 ${data.elapsed_ms} ms`,
@@ -39,6 +42,20 @@ export default function BatchDetect({ conf, classes, onBusyChange }: Props) {
     } finally {
       setLoading(false)
     }
+  }
+
+  const selected = result?.items.find((item) => item.id === selectedId) ?? null
+
+  if (selected) {
+    return (
+      <ResultInspector
+        key={selected.id}
+        result={{ ...selected, media_type: 'image' }}
+        originalPreview={null}
+        onReset={() => setSelectedId(null)}
+        resetLabel="返回批量结果"
+      />
+    )
   }
 
   return (
@@ -51,6 +68,7 @@ export default function BatchDetect({ conf, classes, onBusyChange }: Props) {
           onChange={(next) => {
             setFiles(next)
             setResult(null)
+            setSelectedId(null)
           }}
           multiple
           maxFiles={12}
@@ -77,7 +95,7 @@ export default function BatchDetect({ conf, classes, onBusyChange }: Props) {
         </div>
       </Panel>
 
-      <Panel title="批量结果" icon={<Zap size={15} />}>
+      <Panel title="批量结果" icon={<Zap size={15} />} sub={result ? '点击任意一张查看详细结果' : undefined}>
         {!result ? (
           <div className="empty-state">
             <div className="empty-state-icon">
@@ -107,9 +125,15 @@ export default function BatchDetect({ conf, classes, onBusyChange }: Props) {
 
             <div className="batch-grid">
               {result.items.map((item) => (
-                <div className="batch-card" key={item.id}>
+                <button
+                  type="button"
+                  className="batch-card"
+                  key={item.id}
+                  onClick={() => setSelectedId(item.id)}
+                  aria-label={`查看 ${item.original_name} 的详细结果`}
+                >
                   {item.image_url && (
-                    <img src={`${item.image_url}?t=${Date.now()}`} alt={item.original_name} />
+                    <img src={`${item.image_url}?t=${item.created_at}`} alt={item.original_name} />
                   )}
                   <div className="batch-card-info">
                     <span className="batch-card-name" title={item.original_name}>
@@ -117,7 +141,11 @@ export default function BatchDetect({ conf, classes, onBusyChange }: Props) {
                     </span>
                     <span className="batch-card-count">{item.detection_count}</span>
                   </div>
-                </div>
+                  <div className="batch-card-meta mono">
+                    <span>平均 {(item.avg_conf * 100).toFixed(1)}%</span>
+                    <span>{item.elapsed_ms} ms</span>
+                  </div>
+                </button>
               ))}
             </div>
           </div>

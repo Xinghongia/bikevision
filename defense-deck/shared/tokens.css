@@ -1,0 +1,62 @@
+/* BikeVision 答辩 · 数字大字报 —— 全篇共用的颜色 / 字体 / 画布 / 页眉页脚 */
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  src: url('../assets/fonts/bricolage-grotesque-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../assets/fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+}
+
+:root {
+  --paper: #F7F5EF;
+  --ink: #121212;
+  --red: #E1251B;
+  --gray: #D6D2C6;
+  --muted: #6F6B60;
+  --muted-2: #4E4A42;
+  --soft-ink: #3F3C35;
+  --hair: #C9C4B7;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+.mono { font-family: 'JetBrains Mono', 'Noto Sans SC', monospace; font-variant-ligatures: none; }
+.lat  { font-family: 'Bricolage Grotesque', 'Noto Sans SC', sans-serif; font-weight: 800; letter-spacing: -0.015em; }
+.red  { color: var(--red); }
+
+/* ── 每页相同的页眉：左栏目名 · 右落款 · 发丝线 ── */
+.hl { position: absolute; left: 96px; top: 38px; padding-left: 24px; font-size: 24px; line-height: 30px; font-weight: 800; letter-spacing: 0.01em; white-space: nowrap; }
+.hl .sq { position: absolute; left: 0; top: 9px; width: 12px; height: 12px; background: var(--ink); }
+.hr { position: absolute; right: 96px; top: 42px; font-size: 20px; line-height: 28px; font-weight: 500; color: var(--soft-ink); white-space: nowrap; }
+.toprule { position: absolute; left: 96px; top: 80px; width: 1728px; height: 1px; background: var(--ink); }
+
+/* ── 结论句大标题 ── */
+.title { position: absolute; left: 96px; top: 100px; margin: 0; width: 1728px; font-size: 84px; line-height: 1.12; font-weight: 900; letter-spacing: -0.02em; color: var(--ink); }
+.title .ln { display: block; white-space: nowrap; }
+.title .mono { font-size: 0.92em; font-weight: 700; letter-spacing: -0.035em; }
+
+/* ── 底部脚注 ── */
+.footnote { position: absolute; left: 96px; top: 1022px; width: 1728px; font-size: 20px; line-height: 26px; color: var(--muted-2); white-space: nowrap; }
+
+/* ── 小标签（上方带色块）── */
+.tag { font-size: 22px; line-height: 28px; font-weight: 800; letter-spacing: 0.01em; white-space: nowrap; }
+.tag .sq { display: inline-block; width: 10px; height: 10px; background: var(--red); margin-right: 10px; vertical-align: 1px; }

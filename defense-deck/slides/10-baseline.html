@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>10 实验二 · 对比官方基线</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .legend { position: absolute; left: 96px; top: 336px; font-size: 25px; line-height: 32px; font-weight: 500; color: var(--soft-ink); white-space: nowrap; }
+  .legend .sw { display: inline-block; width: 18px; height: 18px; margin-right: 10px; vertical-align: -1px; }
+  .legend b { color: var(--ink); font-weight: 800; }
+
+  .crow { position: absolute; left: 96px; width: 1020px; height: 116px; }
+  .crow .cl { position: absolute; left: 0; top: 34px; font-size: 34px; line-height: 40px; font-weight: 900; letter-spacing: -0.01em; white-space: nowrap; }
+  .crow .b1 { position: absolute; left: 172px; top: 40px; height: 24px; background: var(--gray); }
+  .crow .v1 { position: absolute; top: 34px; font-size: 25px; line-height: 32px; font-weight: 600; color: var(--soft-ink); letter-spacing: -0.02em; white-space: nowrap; }
+  .crow .b2 { position: absolute; left: 172px; top: 74px; height: 30px; background: var(--red); }
+  .crow .v2 { position: absolute; top: 68px; font-size: 32px; line-height: 38px; font-weight: 800; color: var(--ink); letter-spacing: -0.03em; white-space: nowrap; }
+
+  .speed { position: absolute; left: 96px; top: 790px; font-size: 38px; line-height: 1.3; font-weight: 900; letter-spacing: -0.015em; white-space: nowrap; }
+  .speed .mono { font-weight: 700; }
+  .speed .sub { font-size: 26px; font-weight: 500; color: var(--soft-ink); letter-spacing: 0; }
+
+  .photo { position: absolute; left: 1180px; top: 336px; width: 600px; height: 400px; border: 2px solid var(--ink); }
+  .photo-caption { position: absolute; left: 1180px; top: 744px; width: 644px; font-size: 20px; line-height: 26px; color: var(--muted-2); white-space: nowrap; }
+  .sample-rule { position: absolute; left: 1180px; top: 806px; width: 644px; height: 1px; background: var(--ink); }
+  .sample-k { position: absolute; left: 1180px; top: 822px; font-size: 24px; line-height: 30px; font-weight: 800; white-space: nowrap; }
+  .sample-v { position: absolute; left: 1180px; top: 862px; font-size: 54px; line-height: 1.1; font-weight: 900; letter-spacing: -0.02em; white-space: nowrap; }
+  .sample-v .mono { font-weight: 800; }
+</style>
+</head>
+<body>
+  <div class="hl"><span class="sq"></span>实验二 / 对比 COCO 官方基线</div>
+  <div class="hr mono">BikeVision / 课程设计答辩</div>
+  <div class="toprule"></div>
+
+  <h2 class="title">同一批 <span class="mono">149</span> 张普通照片：<br>混合模型 <span class="mono">F1 0.7259</span>，超过官方 <span class="mono">0.6862</span></h2>
+
+  <div class="legend"><span class="sw" style="background:var(--gray)"></span><b>官方 yolo26n</b>（COCO 预训练）　　<span class="sw" style="background:var(--red)"></span><b>混合模型 combined_yolo26n_best</b></div>
+
+  <div class="crow" style="top:396px">
+    <div class="cl">F1</div>
+    <div class="b1" style="width:549px"></div>
+    <div class="v1 mono" style="left:733px">0.6862</div>
+    <div class="b2" style="width:581px"></div>
+    <div class="v2 mono" style="left:765px">0.7259</div>
+  </div>
+
+  <div class="crow" style="top:512px">
+    <div class="cl">AP50</div>
+    <div class="b1" style="width:412px"></div>
+    <div class="v1 mono" style="left:596px">0.5156</div>
+    <div class="b2" style="width:432px"></div>
+    <div class="v2 mono" style="left:616px">0.5400</div>
+  </div>
+
+  <div class="crow" style="top:628px">
+    <div class="cl">Recall</div>
+    <div class="b1" style="width:484px"></div>
+    <div class="v1 mono" style="left:668px">0.6056</div>
+    <div class="b2" style="width:603px"></div>
+    <div class="v2 mono" style="left:787px">0.7538</div>
+  </div>
+
+  <div class="speed">推理速度 <span class="mono">30.53 ms → 14.03 ms/图</span> <span class="sub">（约快一倍）</span></div>
+
+  <img class="photo" src="../assets/img/coco-detect-7386.jpg" alt="COCO 普通照片 7386：混合模型检出 bicycle 0.73">
+  <div class="photo-caption mono">COCO 7386：混合模型检出 bicycle 0.73</div>
+  <div class="sample-rule"></div>
+  <div class="sample-k">抽样验证 · 30 张 COCO 图 / 75 个标注框</div>
+  <div class="sample-v">旧模型 <span class="mono">2</span> 框 → 混合模型 <span class="mono red">41</span> 框</div>
+
+  <div class="footnote mono">同一批 COCO test 149 张 · 同一套匹配规则（IoU=0.5，conf=0.25）；数据来自 ml/scripts/eval_compare.py</div>
+</body>
+</html>

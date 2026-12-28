@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>09 实验二 · 混合训练</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  /* 本页与方向稿数据页一致：左侧栏目标题 · 右侧落款 · 顶部发丝线 */
+  .head-left { position: absolute; left: 96px; top: 38px; font-size: 24px; line-height: 30px; font-weight: 800; letter-spacing: 0.01em; white-space: nowrap; }
+  .head-right { position: absolute; right: 96px; top: 42px; font-size: 20px; line-height: 28px; font-weight: 500; color: var(--soft-ink); white-space: nowrap; }
+
+  /* 量具 */
+  .g-track { position: absolute; height: 26px; background: transparent; }
+  .g-fill { position: absolute; left: 0; top: 0; height: 26px; background: var(--red); }
+  .g-tick-mark { position: absolute; width: 2px; background: var(--ink); z-index: 3; }
+  .g-label { position: absolute; font-size: 20px; line-height: 24px; font-weight: 700; white-space: nowrap; }
+  .g-label-a { color: var(--muted); font-weight: 500; }
+  .g-label-b { color: var(--ink); font-weight: 700; }
+  .g-ticks { position: absolute; height: 40px; }
+  .g-tick { position: absolute; top: 0; width: 1px; height: 8px; background: var(--ink); }
+  .g-tick-label { position: absolute; top: 11px; font-size: 16px; line-height: 20px; font-weight: 500; color: var(--muted-2); white-space: nowrap; }
+
+  .data-title { position: absolute; left: 96px; top: 100px; margin: 0; width: 1728px; font-size: 84px; line-height: 1.12; font-weight: 900; letter-spacing: -0.02em; color: var(--ink); }
+  .d-line { display: block; white-space: nowrap; }
+  .data-title .mono { font-size: 0.92em; font-weight: 700; letter-spacing: -0.035em; }
+  .data-rule-2 { position: absolute; left: 96px; top: 310px; width: 1728px; height: 1px; background: var(--ink); }
+
+  .data-photo { position: absolute; left: 1180px; top: 310px; width: 644px; height: 484px; margin: 0; }
+  .data-photo img { display: block; width: 644px; height: 484px; border: 2px solid var(--ink); object-fit: cover; }
+  .data-photo-caption { position: absolute; left: 1180px; top: 800px; width: 644px; font-size: 18px; line-height: 23px; font-weight: 500; color: var(--muted-2); white-space: nowrap; }
+  .photo-leader { position: absolute; left: 1180px; top: 535px; width: 514px; height: 2px; background: var(--red); z-index: 4; }
+  .photo-leader-tick { position: absolute; left: 1179px; top: 527px; width: 2px; height: 18px; background: var(--red); z-index: 5; }
+
+  .d-meta { position: absolute; left: 96px; top: 322px; width: 1020px; height: 30px; display: flex; align-items: baseline; justify-content: space-between; }
+  .d-meta .metric { font-size: 24px; line-height: 30px; font-weight: 700; letter-spacing: -0.01em; }
+  .d-meta .same { font-size: 24px; line-height: 30px; font-weight: 500; color: var(--soft-ink); white-space: nowrap; }
+
+  .before { position: absolute; left: 96px; top: 360px; height: 92px; display: flex; align-items: flex-end; gap: 30px; }
+  .before-num { font-size: 96px; line-height: 0.92; font-weight: 400; letter-spacing: -0.035em; color: var(--muted); white-space: nowrap; }
+  .before-note { padding-bottom: 5px; font-size: 24px; line-height: 1.35; font-weight: 500; color: var(--soft-ink); white-space: nowrap; }
+  .before-note strong { display: block; font-weight: 800; color: var(--ink); }
+
+  .big-red { position: absolute; left: 96px; top: 460px; margin: 0; font-size: 300px; line-height: 0.82; font-weight: 800; letter-spacing: -0.055em; color: var(--red); white-space: nowrap; }
+
+  .data-gauge { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+  .data-gauge .g-label { font-size: 18px; line-height: 22px; top: 712px; }
+  .data-gauge .g-label-a { left: 96px; }
+  .data-gauge .g-label-b { left: 647.68px; }
+  .data-gauge .g-delta { left: 812px; top: 709px; font-size: 24px; line-height: 26px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
+  .data-track { left: 96px; top: 736px; width: 1020px; height: 22px; }
+  .data-fill { width: 539.68px; height: 22px; }
+  .data-tiny { left: 27.13px; top: -6px; height: 34px; }
+  .data-ticks { left: 96px; top: 758px; width: 1020px; }
+
+  .data-rule-3 { position: absolute; left: 96px; top: 838px; width: 1728px; height: 1px; background: var(--ink); }
+  .oneline { position: absolute; left: 96px; top: 848px; font-size: 50px; line-height: 1.08; font-weight: 900; letter-spacing: -0.01em; white-space: nowrap; }
+  .cost-line { position: absolute; right: 96px; top: 864px; font-size: 26px; line-height: 31px; font-weight: 700; white-space: nowrap; text-align: right; }
+  .cost-line .mono { font-size: 0.94em; font-weight: 600; letter-spacing: -0.02em; }
+
+  .bars { position: absolute; left: 96px; top: 912px; width: 1728px; }
+  .bar-row { position: relative; height: 32px; border-bottom: 1px solid var(--hair); }
+  .bar-label { position: absolute; left: 0; top: 0; line-height: 31px; font-size: 24px; font-weight: 800; white-space: nowrap; }
+  .bar-track { position: absolute; left: 324px; top: 10px; width: 760px; height: 12px; background: var(--gray); }
+  .bar-fill { position: absolute; left: 0; top: 0; height: 12px; background: var(--ink); }
+  .bar-before-tick { position: absolute; top: -4px; width: 2px; height: 20px; background: var(--ink); z-index: 2; }
+  .bar-value { position: absolute; right: 0; top: 0; line-height: 31px; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+  .bar-value .minus { margin-left: 4px; }
+
+  .footnote { position: absolute; left: 96px; top: 1022px; width: 1728px; font-size: 20px; line-height: 26px; font-weight: 400; color: var(--muted-2); white-space: nowrap; }
+</style>
+</head>
+<body>
+  <div class="head-left">实验二 / 混合训练</div>
+  <div class="head-right mono">BikeVision / 课程设计答辩</div>
+  <div class="toprule"></div>
+
+  <h2 class="data-title">混入 <span class="mono">3,252</span> 张普通照片，<br>普通照片 <span class="mono">mAP50</span> 从 <span class="mono">0.0266</span> 涨到 <span class="mono">0.5291</span></h2>
+  <div class="data-rule-2"></div>
+
+  <figure class="data-photo">
+    <img src="../assets/img/coco-detect-5001.jpg" width="640" height="480" alt="COCO 普通照片 5001：混合模型在人群中检出 bicycle 0.40">
+  </figure>
+  <div class="photo-leader"></div>
+  <div class="photo-leader-tick"></div>
+  <div class="data-photo-caption mono">证据照片 / COCO 5001，混合模型检出 bicycle 0.40</div>
+
+  <div class="d-meta">
+    <span class="metric mono">COCO test mAP50</span>
+    <span class="same">同一批 149 张普通照片</span>
+  </div>
+
+  <div class="before">
+    <span class="before-num mono">0.0266</span>
+    <span class="before-note"><strong>单域模型</strong>同一批照片几乎检不出</span>
+  </div>
+
+  <div class="big-red mono">0.5291</div>
+
+  <div class="data-gauge">
+    <div class="g-label g-label-a mono">单域 0.0266</div>
+    <div class="g-label g-label-b mono">混合模型 0.5291</div>
+    <div class="g-label g-delta mono">+0.503</div>
+    <div class="g-track data-track">
+      <div class="g-fill data-fill"></div>
+      <div class="g-tick-mark data-tiny"></div>
+    </div>
+    <div class="g-ticks data-ticks">
+      <div class="g-tick" style="left:0px"></div>
+      <div class="g-tick-label mono" style="left:0px">0</div>
+      <div class="g-tick" style="left:255px"></div>
+      <div class="g-tick-label mono" style="left:236px">0.25</div>
+      <div class="g-tick" style="left:510px"></div>
+      <div class="g-tick-label mono" style="left:491px">0.50</div>
+      <div class="g-tick" style="left:765px"></div>
+      <div class="g-tick-label mono" style="left:746px">0.75</div>
+      <div class="g-tick" style="left:1019px"></div>
+      <div class="g-tick-label mono" style="left:981px">1.00</div>
+    </div>
+  </div>
+
+  <div class="data-rule-3"></div>
+  <div class="oneline">用 1 个点换 50 个点</div>
+  <div class="cost-line">骑行者 test mAP50 <span class="mono">0.9323 → 0.9225</span>（<span class="mono">−0.010</span>）</div>
+
+  <div class="bars">
+    <div class="bar-row">
+      <span class="bar-label">单域-COCO</span>
+      <div class="bar-track"><div class="bar-fill" style="width:20.22px"></div></div>
+      <span class="bar-value mono">0.0266</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-label">混合-COCO</span>
+      <div class="bar-track"><div class="bar-fill" style="width:402.12px"></div></div>
+      <span class="bar-value mono">0.5291</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-label">骑行者</span>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:701.10px"></div>
+        <div class="bar-before-tick" style="left:708.55px"></div>
+      </div>
+      <span class="bar-value mono">0.9323 → 0.9225 <span class="minus">−0.010</span></span>
+    </div>
+  </div>
+
+  <div class="footnote mono">口径：COCO test 149 张 / 314 框；混合数据 = 13,674 张骑行者 + 3,252 张 COCO 普通自行车</div>
+</body>
+</html>

@@ -24,6 +24,8 @@ interface Props {
   result: DetectionResponse
   originalPreview: string | null
   onReset: () => void
+  /** 左上重置按钮的文案；批量检测里用来表示「返回批量结果」 */
+  resetLabel?: string
 }
 
 type TierKey = 'all' | 'high' | 'mid' | 'low'
@@ -45,7 +47,12 @@ function tierOf(confidence: number): Tier {
   return 'low'
 }
 
-export default function ResultInspector({ result, originalPreview, onReset }: Props) {
+export default function ResultInspector({
+  result,
+  originalPreview,
+  onReset,
+  resetLabel = '换一张',
+}: Props) {
   const [showBoxes, setShowBoxes] = useState(true)
   const [compareMode, setCompareMode] = useState(false)
   const [splitPos, setSplitPos] = useState(50)
@@ -199,7 +206,7 @@ export default function ResultInspector({ result, originalPreview, onReset }: Pr
                   下载
                 </Button>
                 <Button size="small" type="text" icon={<RotateCcw size={13} />} onClick={onReset}>
-                  换一张
+                  {resetLabel}
                 </Button>
               </div>
             }

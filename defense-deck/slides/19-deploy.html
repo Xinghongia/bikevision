@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>19 部署 · Docker 与 CI</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .stage { position: absolute; top: 326px; height: 156px; border: 2px solid var(--ink); padding: 14px 24px; }
+  .stage .sk { font-size: 21px; line-height: 26px; font-weight: 800; letter-spacing: 0.01em; color: var(--muted-2); white-space: nowrap; }
+  .stage .sh { margin-top: 4px; font-size: 28px; line-height: 1.2; font-weight: 900; white-space: nowrap; }
+  .stage .sd { margin-top: 8px; font-size: 20px; line-height: 1.4; font-weight: 500; color: var(--soft-ink); white-space: nowrap; }
+  .stage .sd .mono { font-weight: 600; }
+  .stage .sd .hot { color: var(--red); font-weight: 800; }
+  .arr { position: absolute; top: 372px; font-size: 50px; line-height: 56px; font-weight: 700; }
+
+  .mib { position: absolute; left: 96px; top: 512px; margin: 0; font-size: 236px; line-height: 0.82; font-weight: 800; letter-spacing: -0.055em; color: var(--red); white-space: nowrap; }
+  .mib .u { font-family: 'Bricolage Grotesque', 'Noto Sans SC', sans-serif; font-size: 110px; font-weight: 800; letter-spacing: -0.02em; margin-left: 16px; }
+  .mib-note { position: absolute; left: 1010px; top: 512px; width: 814px; }
+  .mib-note .l1 { font-size: 25px; line-height: 1.45; font-weight: 600; white-space: nowrap; }
+  .mib-note .l1 .mono { font-weight: 600; }
+  .mib-note .l2 { margin-top: 22px; font-size: 36px; line-height: 1.3; font-weight: 900; white-space: nowrap; }
+  .mib-note .l2 .strike { color: var(--muted); font-weight: 700; }
+  .mib-note .l3 { margin-top: 8px; font-size: 36px; line-height: 1.3; font-weight: 900; white-space: nowrap; }
+
+  .rule { position: absolute; left: 96px; top: 768px; width: 1728px; height: 1px; background: var(--ink); }
+  .col { position: absolute; top: 786px; width: 402px; }
+  .col .k { font-size: 27px; line-height: 32px; font-weight: 900; white-space: nowrap; }
+  .col .v { margin-top: 8px; font-size: 24px; line-height: 1.4; font-weight: 500; color: var(--soft-ink); white-space: nowrap; }
+  .col .v .mono { font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="hl"><span class="sq"></span>部署 / Docker 与 CI</div>
+  <div class="hr mono">BikeVision / 课程设计答辩</div>
+  <div class="toprule"></div>
+
+  <h2 class="title">两阶段 Docker：不装 PyTorch，<br><span class="mono">262 MiB</span> 跑在 2 核 2G 上</h2>
+
+  <div class="stage" style="left:96px; width:520px">
+    <div class="sk">阶段一 · 构建前端</div>
+    <div class="sh"><span class="mono">node:22</span> 构建</div>
+    <div class="sd"><span class="mono">npm ci</span> → <span class="mono">npm run build</span><br>→ <span class="mono">frontend/dist</span></div>
+  </div>
+  <div class="arr" style="left:624px">→</div>
+  <div class="stage" style="left:680px; width:560px">
+    <div class="sk">阶段二 · 运行时</div>
+    <div class="sh"><span class="mono">python:3.12-slim + onnxruntime</span></div>
+    <div class="sd"><span class="mono">opencv-headless</span> · <span class="mono">fastapi</span> · <span class="mono">uvicorn</span><br><span class="hot">没有 torch / ultralytics</span></div>
+  </div>
+  <div class="arr" style="left:1248px">→</div>
+  <div class="stage" style="left:1304px; width:520px">
+    <div class="sk">产出 · 镜像与 GHCR</div>
+    <div class="sh">单镜像部署</div>
+    <div class="sd"><span class="mono">ghcr.io/xinghongia/bikevision</span><br>标签 <span class="mono">latest</span> / <span class="mono">sha-*</span></div>
+  </div>
+
+  <div class="mib mono">262<span class="u"> MiB</span></div>
+  <div class="mib-note">
+    <div class="l1">镜像未压缩体积 <span class="mono">274,607,386</span> 字节<br>初版约 <span class="mono">260 MiB</span> → 扩展后 <span class="mono">262 MiB</span></div>
+    <div class="l2">如果装 PyTorch：<span class="strike">1.5 GB 以上</span></div>
+    <div class="l3">换成 ONNX Runtime：<span class="red">262 MiB</span></div>
+  </div>
+
+  <div class="rule"></div>
+  <div class="col" style="left:96px">
+    <div class="k">自动构建</div>
+    <div class="v">GitHub Actions 监听 push main<br>构建→冒烟 8 项→推送 GHCR</div>
+  </div>
+  <div class="col" style="left:538px">
+    <div class="k">运行配置</div>
+    <div class="v"><span class="mono">YOLO_APP_DEVICE=cpu</span><br>加载 <span class="mono">.onnx</span> 权重 · 数据卷<br><span class="mono">bikevision-data</span></div>
+  </div>
+  <div class="col" style="left:980px">
+    <div class="k">镜像细节</div>
+    <div class="v">非 root 用户 · <span class="mono">uid 1000</span><br><span class="mono">HEALTHCHECK</span> · 启动 1–3 秒<br>2 核 2G 无 GPU 能跑</div>
+  </div>
+  <div class="col" style="left:1422px">
+    <div class="k">可选加固（默认关）</div>
+    <div class="v"><span class="mono">YOLO_APP_API_KEY</span> → 401/200<br><span class="mono">YOLO_APP_UPLOAD_RATE_LIMIT</span><br>→ 429 限流 · 两项默认关</div>
+  </div>
+
+  <div class="footnote mono">扩展版 CI run 51932666788 通过：models ok · index 200 · evaluation ok · eval asset 200 · dataset ok · heatmap ok · SPA ×2</div>
+</body>
+</html>

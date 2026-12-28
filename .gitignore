@@ -60,8 +60,23 @@ ml/weights/*.onnx
 !ml/weights/combined_yolo26n_best.onnx
 !ml/weights/cyclist_yolo26n_best.onnx
 
+# 数据集压缩包（备份用，体积大，不入库）
+ml/datasets.zip
+
+# ml_yolov5（独立 YOLOv5 2 类实验）：与 ml/ 一样只留关键结果
+# 不入库：原始图片、建好的数据集、过采样数据集、推理输出、各批次 run 里的中间权重
+ml_yolov5/raw/
+ml_yolov5/dataset/
+ml_yolov5/dataset_balanced/
+ml_yolov5/runs/detect/
+ml_yolov5/runs/*/weights/
+# COCO 预训练起点权重（官方可重新下载）；3 份自训 best 权重仍入库
+ml_yolov5/weights/yolov5s.pt
+
 # 本地测试截图与演示视频（体积大，可重新生成）
 demo/
+# 例外：ml_yolov5 演示脚本的输出图（5 张 + preview，约 1.6MB）随仓库分发
+!ml_yolov5/demo/
 
 # 前端
 node_modules/
