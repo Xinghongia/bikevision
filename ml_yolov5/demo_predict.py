@@ -4,8 +4,8 @@
 把框坐标换算回原图 → 用 PIL 画黑框（黑底白字标签：类别名 置信度）→ 保存单张结果并拼 3 列预览图。
 
 默认权重：weights/bike_yolov5s_2cls_bal2_best.pt（批次 2，test mAP50 0.466，test 上表现最好，两类都能看到）
-默认图片：5 张 test 图（dataset/images/test：1_1109 / 1_1006 / 1_152 / 1_178 / 1_1150）
-          其中 1_1109（mountain_bike 0.75）和 1_1006（mountain_bike 0.70，土路越野骑行）是山地车画面，
+默认图片：5 张 test 图（dataset/images/test：1_1109 / 1_283 / 1_152 / 1_178 / 1_1150）
+          其中 1_1109（mountain_bike 0.86，林道骑行）和 1_283（mountain_bike 0.51，河边停放）是山地车画面，
           其余 3 张是公路/城市车画面，共 5 张
 默认输出：ml_yolov5/demo/<图名>_demo.jpg + demo/preview.jpg
 
@@ -32,7 +32,7 @@ YV = HERE / "yolov5"                                                     # 官�
 DEFAULT_WEIGHTS = HERE / "weights" / "bike_yolov5s_2cls_bal2_best.pt"   # 默认权重：test 上最好的一版权重
 DEFAULT_SOURCE = HERE / "dataset" / "images" / "test"                   # 默认图片来源：test 集
 DEFAULT_OUT = HERE / "demo"                                             # 默认输出目录
-DEFAULT_IMAGES = ["1_1109.jpg", "1_1006.jpg", "1_152.jpg", "1_178.jpg", "1_1150.jpg"]  # 默认 5 张演示图：2 张山地车（1_1109、1_1006）+ 3 张公路城市车
+DEFAULT_IMAGES = ["1_1109.jpg", "1_283.jpg", "1_152.jpg", "1_178.jpg", "1_1150.jpg"]  # 默认 5 张演示图：2 张山地车（1_1109、1_283）+ 3 张公路城市车
 
 
 def load_font(size: int) -> ImageFont.ImageFont:
@@ -112,8 +112,10 @@ def main() -> None:
         im0 = Image.open(img_path).convert("RGB")          # 原图（PIL，RGB）
 
         # 4.1 预处理：letterbox 等比缩放到 imgsz×imgsz（空白补灰边）→ (H,W,3) 转 (3,H,W)
-        #     → RGB 反转成 BGR（YOLOv5 的通道顺序）→ 转 Tensor、归一化到 0~1、加 batch 维
-        im = letterbox(np.array(im0), a.imgsz, stride=stride, auto=True)[0].transpose((2, 0, 1))[::-1]
+        #     → 转 Tensor、归一化到 0~1、加 batch 维。
+        #     注意：im0 是 PIL 的 RGB 顺序，YOLOv5 模型要的也是 RGB，不能再翻转通道
+        #     （官方 detect/val 里的 [::-1] 是把 cv2.imread 的 BGR 翻成 RGB；这里本来就是 RGB）
+        im = letterbox(np.array(im0), a.imgsz, stride=stride, auto=True)[0].transpose((2, 0, 1))
         im = torch.from_numpy(np.ascontiguousarray(im)).float().to(device) / 255
         im = im[None]
 

@@ -20,7 +20,7 @@ ml_yolov5/
 ├── train_2cls.py                  训练包装脚本（调 yolov5/train.py；默认 epochs 60 / patience 20；--hyp 可传超参）
 ├── demo_predict.py                演示脚本：少量 test 图推理 → 黑色检测框 + 黑底白字标签（类别 置信度）→ demo/
 ├── run_demo.bat                   演示一键启动脚本（双击即可，自动用项目根目录 .venv 的 Python）
-├── demo/                          演示输出（2 张山地车 + 3 张公路城市车）：1_1109 / 1_1006 / 1_152 / 1_178 / 1_1150 的 _demo.jpg + preview.jpg
+├── demo/                          演示输出（2 张山地车 + 3 张公路城市车）：1_1109 / 1_283 / 1_152 / 1_178 / 1_1150 的 _demo.jpg + preview.jpg
 ├── hyps/hyp_2cls_bal_lowlr.yaml   批次 2 超参：lr0=0.001、warmup_epochs=1.0
 ├── weights/
 │   ├── yolov5s.pt                 COCO 预训练权重（官方 v7.0 release）
