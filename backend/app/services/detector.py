@@ -1,6 +1,7 @@
 """检测器：PyTorch / ONNX Runtime 双后端，按模型后缀自动选择。
 
 - `.pt` 走 Ultralytics + PyTorch，本地开发和训练机使用；
+  其中 YOLOv5 官方源码训练的 `.pt`（Ultralytics 8.x 不兼容）会自动改走 YOLOv5 推理分支；
 - `.onnx` 走 onnxruntime，Docker 小内存部署使用（不装 PyTorch）。
 """
 
@@ -8,13 +9,15 @@ from __future__ import annotations
 
 import ast
 import json
+import sys
 import threading
+import zipfile
 from pathlib import Path
 
 import cv2
 import numpy as np
 
-from ..core.config import settings
+from ..core.config import PROJECT_ROOT, settings
 
 try:
     import onnxruntime as ort
@@ -42,6 +45,24 @@ def _parse_names(raw: str | None) -> dict[int, str]:
         return {int(key): str(value) for key, value in data.items()}
     except (TypeError, ValueError):
         return {}
+
+
+def _is_yolov5_checkpoint(path: Path) -> bool:
+    """判断 .pt 是不是 YOLOv5 官方源码训练的权重（靠 checkpoint 里 pickle 的类路径）。
+
+    YOLOv5 权重的 data.pkl 会引用 `models.yolo.DetectionModel`；Ultralytics 8.x 生成的
+    YOLO26 权重引用 `ultralytics.nn.tasks`。必须在调 YOLO() 之前判断：
+    一旦 YOLOv5 源码目录进入 sys.path，Ultralytics 也能把 YOLOv5 权重错误地解出来，
+    但用 Ultralytics 的预测流程跑它得不到正确结果。
+    """
+    try:
+        with zipfile.ZipFile(path) as archive:
+            for name in archive.namelist():
+                if name.endswith("data.pkl"):
+                    return b"models.yolo" in archive.read(name)
+    except (OSError, zipfile.BadZipFile):
+        return False
+    return False
 
 
 def _letterbox(image: np.ndarray, size: int) -> tuple[np.ndarray, float, int, int]:
@@ -75,7 +96,8 @@ def _nms(boxes_xyxy: np.ndarray, scores: np.ndarray, threshold: float) -> list[i
 class Detector:
     def __init__(self, model_path: str):
         self._lock = threading.Lock()
-        self.model = None  # Ultralytics YOLO（.pt 模式）
+        self.model = None  # Ultralytics YOLO（YOLO26 等 .pt 模式）
+        self._v5_model = None  # YOLOv5 DetectMultiBackend（YOLOv5 官方源码训练的 .pt）
         self.session = None  # onnxruntime InferenceSession（.onnx 模式）
         self.input_name = ""
         self._input_size = settings.imgsz
@@ -119,13 +141,47 @@ class Detector:
         device = settings.device
         if device.startswith("cuda") and not torch.cuda.is_available():
             device = "cpu"
+        if _is_yolov5_checkpoint(path):
+            self._load_yolov5(path, torch, device)
+            return
         model = YOLO(str(path))
         model.to(device)
         self.model = model
+        self._v5_model = None
         self.session = None
         self._backend = "torch"
         self._device = device
         self._names = {int(key): str(value) for key, value in dict(model.names).items()}
+
+    def _load_yolov5(self, path: Path, torch, device: str) -> None:
+        """加载 YOLOv5 官方源码训练的 .pt（Ultralytics 8.x 拒绝加载这种权重）。
+
+        只读借用项目内 ml_yolov5/yolov5 的模型定义与 NMS 工具函数，不修改该目录任何文件。
+        仅本地 PyTorch 环境支持；Docker 精简镜像没有 torch，YOLOv5 权重需先导出 .onnx。
+        """
+        yolov5_dir = PROJECT_ROOT / "ml_yolov5" / "yolov5"
+        if not yolov5_dir.is_dir():
+            raise RuntimeError(
+                f"加载 YOLOv5 权重需要源码目录 {yolov5_dir}；"
+                "Docker 精简镜像不支持 YOLOv5 .pt，请改用 .onnx 模型"
+            )
+        # 追加到 sys.path 末尾（不抢占已有模块），让 models.* / utils.* 解析到 YOLOv5 源码
+        if str(yolov5_dir) not in sys.path:
+            sys.path.append(str(yolov5_dir))
+        from models.common import DetectMultiBackend
+
+        try:
+            backend = DetectMultiBackend(
+                str(path), device=torch.device(device), dnn=False, data=None, fp16=False
+            )
+        except Exception as exc:
+            raise RuntimeError(f"YOLOv5 权重加载失败：{exc}") from exc
+        self.model = None
+        self._v5_model = backend
+        self.session = None
+        self._backend = "yolov5"
+        self._device = device
+        self._names = {int(key): str(value) for key, value in dict(backend.names).items()}
 
     def _load_onnx(self, path: Path) -> None:
         if ort is None:
@@ -200,18 +256,28 @@ class Detector:
         conf: float | None = None,
         classes: set[str] | None = None,
     ) -> list[list[dict]]:
-        """输入 BGR 图片列表，返回每张图的检测结果（默认只保留 bicycle）。"""
+        """输入 BGR 图片列表，返回每张图的检测结果。
+
+        类别筛选：显式传入 classes 时按它筛；否则模型含 bicycle 就只留 bicycle，
+        不含 bicycle（例如 YOLOv5 2 类模型 mountain_bike / road_city_bike）就保留模型全部类别。
+        """
         if not images:
             return []
         threshold = conf if conf is not None else self.conf_threshold
-        targets = (
-            {name.lower() for name in classes}
-            if classes
-            else {settings.bicycle_class_name.lower()}
-        )
+        targets = self._resolve_targets(classes)
         if self._backend == "onnx":
             return [self._detect_onnx(image, threshold, targets) for image in images]
+        if self._backend == "yolov5":
+            return [self._detect_yolov5(image, threshold, targets) for image in images]
         return self._detect_torch(images, threshold, targets)
+
+    def _resolve_targets(self, classes: set[str] | None) -> set[str]:
+        """解析要保留的类别名集合（小写）。"""
+        if classes:
+            return {name.lower() for name in classes}
+        known = {name.lower() for name in self._names.values()}
+        bicycle = settings.bicycle_class_name.lower()
+        return {bicycle} if bicycle in known else known
 
     def _detect_torch(
         self, images: list[np.ndarray], threshold: float, targets: set[str]
@@ -247,6 +313,48 @@ class Detector:
                     }
                 )
             output.append(detections)
+        return output
+
+    def _detect_yolov5(
+        self, image: np.ndarray, threshold: float, targets: set[str]
+    ) -> list[dict]:
+        """YOLOv5 单图推理：官方预处理（letterbox、BGR→RGB）+ 前向 + NMS + 坐标还原。"""
+        if self._v5_model is None:
+            return []
+        import torch
+        from utils.augmentations import letterbox
+        from utils.general import non_max_suppression, scale_boxes
+
+        stride = int(getattr(self._v5_model, "stride", 32))
+        # 与 YOLOv5 detect/val 官方流程一致：输入是 cv2 的 BGR 图 → letterbox → HWC 转 CHW 并把 BGR 转 RGB
+        im = letterbox(image, self._input_size, stride=stride, auto=True)[0]
+        im = im.transpose((2, 0, 1))[::-1]
+        im = torch.from_numpy(np.ascontiguousarray(im)).float().to(self._device) / 255
+        im = im[None]
+
+        with self._lock:
+            pred = non_max_suppression(
+                self._v5_model(im), threshold, settings.iou_threshold, max_det=300
+            )
+        det = pred[0]
+        if not len(det):
+            return []
+
+        det[:, :4] = scale_boxes(im.shape[2:], det[:, :4], image.shape[:2]).round()
+        output: list[dict] = []
+        for *xyxy, score, cls_id in det.tolist():
+            name = str(self._names.get(int(cls_id), int(cls_id))).lower()
+            if name not in targets:
+                continue
+            x1, y1, x2, y2 = (float(v) for v in xyxy)
+            output.append(
+                {
+                    "class_id": int(cls_id),
+                    "class_name": name,
+                    "confidence": round(float(score), 4),
+                    "bbox": [round(x1, 1), round(y1, 1), round(x2, 1), round(y2, 1)],
+                }
+            )
         return output
 
     def _detect_onnx(

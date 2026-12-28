@@ -54,6 +54,10 @@ ml/runs/cyclist_yolo26n/*
 ml/weights/*.pt
 !ml/weights/combined_yolo26n_best.pt
 !ml/weights/cyclist_yolo26n_best.pt
+# YOLOv5 2 类实验的 3 份 best 权重（前后端接入用，源文件在 ml_yolov5/weights/）
+!ml/weights/bike_yolov5s_2cls_best.pt
+!ml/weights/bike_yolov5s_2cls_bal_best.pt
+!ml/weights/bike_yolov5s_2cls_bal2_best.pt
 
 # ONNX 权重：Docker 部署用，同样只保留两份正式模型
 ml/weights/*.onnx

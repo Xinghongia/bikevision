@@ -124,6 +124,18 @@ MODEL_NOTES = {
     "cyclist_quick_best": ("测试权重", "快速验证用，精度有限，不建议演示"),
     "bicycle_mini_best": ("测试权重", "COCO 小样本训练，仅用于流程验证"),
     "yolo26n": ("官方基线", "COCO 官方 80 类模型，通用但不专注自行车"),
+    "bike_yolov5s_2cls_best": (
+        "2类实验",
+        "YOLOv5s 2 类（山地车 / 公路城市车）：批次 0 主结果，test mAP50 0.428",
+    ),
+    "bike_yolov5s_2cls_bal_best": (
+        "2类实验",
+        "YOLOv5s 2 类：山地车样本过采样后微调，山地车召回更高，test mAP50 0.464",
+    ),
+    "bike_yolov5s_2cls_bal2_best": (
+        "2类实验",
+        "YOLOv5s 2 类：过采样 + 低学习率微调，test mAP50 0.466，2 类演示推荐",
+    ),
 }
 
 MODEL_SCENARIOS = {
@@ -132,6 +144,9 @@ MODEL_SCENARIOS = {
     "cyclist_quick_best": ["流程验证"],
     "bicycle_mini_best": ["流程验证"],
     "yolo26n": ["通用场景"],
+    "bike_yolov5s_2cls_best": ["街景", "2类细分"],
+    "bike_yolov5s_2cls_bal_best": ["街景", "2类细分"],
+    "bike_yolov5s_2cls_bal2_best": ["街景", "2类细分", "演示推荐"],
 }
 
 MODEL_ACCURACY = {
@@ -139,6 +154,9 @@ MODEL_ACCURACY = {
     "cyclist_yolo26n_best": 0.93,
     "cyclist_quick_best": 0.67,
     "bicycle_mini_best": 0.43,
+    "bike_yolov5s_2cls_best": 0.428,
+    "bike_yolov5s_2cls_bal_best": 0.464,
+    "bike_yolov5s_2cls_bal2_best": 0.466,
 }
 
 

@@ -37,7 +37,7 @@ export default function DetectPage({ models, activeModel, onModelChange }: Props
   const effectiveClasses = useMemo(() => {
     if (classes.length > 0) return classes
     if (classNames.includes('bicycle')) return ['bicycle']
-    return classNames.slice(0, 1)
+    return classNames
   }, [classes, classNames])
 
   useEffect(() => {
