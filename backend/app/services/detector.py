@@ -400,15 +400,27 @@ class Detector:
             scores_arr = np.array([row[1] for row in rows], dtype=np.float32)
             class_ids = np.array([row[2] for row in rows], dtype=np.int32)
         else:
-            # 标准导出：形状 (4 + 类别数, 8400)，转成每行一个候选框
-            if prediction.shape[0] < prediction.shape[1]:
+            # 标准导出：每行一个候选框。两种列布局：
+            # - YOLOv5：cx, cy, w, h, obj, cls...（列数 = 5 + 类别数，置信度 = obj × cls）
+            # - Ultralytics（YOLO26 等）：cx, cy, w, h, cls...（列数 = 4 + 类别数，无 obj 列）
+            nc = len(names)
+            yolov5_rows = prediction.shape[1] == 5 + nc
+            if not yolov5_rows and prediction.shape[0] == 5 + nc:
                 prediction = prediction.T
-            if prediction.shape[1] < 5:
-                return []
-
-            class_scores = prediction[:, 4:]
-            class_ids = class_scores.argmax(axis=1)
-            scores_arr = class_scores[np.arange(len(class_ids)), class_ids]
+                yolov5_rows = True
+            if yolov5_rows:
+                obj = prediction[:, 4]
+                class_scores = prediction[:, 5:]
+                class_ids = class_scores.argmax(axis=1)
+                scores_arr = obj * class_scores[np.arange(len(class_ids)), class_ids]
+            else:
+                if prediction.shape[0] < prediction.shape[1]:
+                    prediction = prediction.T
+                if prediction.shape[1] < 5:
+                    return []
+                class_scores = prediction[:, 4:]
+                class_ids = class_scores.argmax(axis=1)
+                scores_arr = class_scores[np.arange(len(class_ids)), class_ids]
             mask = scores_arr >= threshold
             if not mask.any():
                 return []

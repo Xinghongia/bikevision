@@ -63,6 +63,10 @@ ml/weights/*.pt
 ml/weights/*.onnx
 !ml/weights/combined_yolo26n_best.onnx
 !ml/weights/cyclist_yolo26n_best.onnx
+# YOLOv5 2 类实验的 3 份 ONNX（Docker 部署用，由 ml_yolov5/weights/ 的 best.pt 导出）
+!ml/weights/bike_yolov5s_2cls_best.onnx
+!ml/weights/bike_yolov5s_2cls_bal_best.onnx
+!ml/weights/bike_yolov5s_2cls_bal2_best.onnx
 
 # 数据集压缩包（备份用，体积大，不入库）
 ml/datasets.zip

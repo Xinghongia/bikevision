@@ -131,3 +131,7 @@ ml_yolov5\run_demo.bat
 - `yolov5/` 为官方源码原样 clone；依赖 `ultralytics` 工具函数（环境已装 ultralytics 8.4.211）。
 - 类别不平衡（1:10.2），标签为人工看图判断；批次 0 山地车几乎没学会（test R 0.0714），
   过采样批次 test 有提升但 val 未超过批次 0。精度数字仅代表本次实验设置。
+- Docker 部署（镜像里只有 onnxruntime，没有 torch）：3 份 best 权重另外导出成 ONNX 放在
+  `ml/weights/bike_yolov5s_2cls{,_bal,_bal2}_best.onnx`（`yolov5/export.py --imgsz 640 --include onnx --opset 17 --simplify`，
+  输入 1×3×640×640，输出 1×25200×7，元数据 names）；本目录不放 .onnx。后端 ONNX 分支按
+  「列数 = 5 + 类别数」识别 YOLOv5 格式（置信度 = obj × cls），与 Ultralytics 的「4 + 类别数」区分。
